@@ -2210,7 +2210,9 @@ serve(async (req: Request) => {
       if (!modelGrade) meta = gradeFromCitations({
         cited: citedTags.size, verified: verifiedTags.length, web: webSources.length,
         computedList: /\{\{\s*[A-Z_]+\s*\}\}/.test(rawAnswerText),
-        noData: /^\W*I don't have that information/i.test(plainAnswerText),
+        // "Not in the data" said any way (harness q8 flaked when the sentence was not first).
+        noData: /I don't have that information/i.test(plainAnswerText) ||
+          (verifiedTags.length === 0 && /\b(?:does not|doesn't) appear (?:among|in)|\bis not (?:a|one of (?:our|the|CreditPilot's)) customers?\b|\bno (?:record|customer) (?:of|named|called)\b/i.test(plainAnswerText)),
         hasFigures: /\d/.test(plainAnswerText.replace(/\b(?:19|20)\d\d\b/g, "")),
       });
       if (modelGrade) try {
