@@ -267,6 +267,12 @@ const CASES = [
       return [hasNumber(a, own) || `Brennecke's own EUR amount ${own} missing`]; } },
   { q: "Which customers' financial statements are out of date?", check: () => [] },
   { q: "Where do our customers' credit scores come from?", check: () => [] },
+  // Founder 2026-11-30: answered "CreditPilot does not identify the provider", with no score.
+  { q: "What is Marlow Industrial Castings' current credit score source and rating agency?", check: (a) => {
+      const sc = Number(one(`select credit_rating_score from customers where company_name ilike 'Marlow Industrial Castings%' limit 1`));
+      return [hasNumber(a, sc) || `score ${sc} missing`, /settings|credit score source/i.test(a) || "does not say where score sources are set",
+        !/does not (?:identify|name|specify)|doesn't (?:identify|name|specify)/i.test(a) || "says CreditPilot does not identify the source",
+        (last.charts ?? []).length === 0 || "shows payment or limit charts for a score question"]; } },
   { q: "What country risks affect our portfolio?", check: () => [] },
   // ── Trade Credit Policy: the CIA states the company's own rule with its value ──
   { q: "How many days late can a customer pay and still count as on time?", check: (a) => [
@@ -315,7 +321,9 @@ console.log(`\nFacts handed to the model: ${CASES.length - factFailed}/${CASES.l
 const LIVE = process.env.EVAL_LIVE === "all" ? CASES.length : Number(process.env.EVAL_LIVE ?? 15);
 const week = Math.floor(Date.now() / (7 * 86400e3));
 const start = (week * LIVE) % CASES.length;
-const liveCases = LIVE >= CASES.length ? CASES : [...CASES, ...CASES].slice(start, start + LIVE);
+// EVAL_ONLY: a few words from the question(s) to answer live, e.g. to check one fix for ~2 cents.
+const ONLY = process.env.EVAL_ONLY ? new RegExp(process.env.EVAL_ONLY.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") : null;
+const liveCases = ONLY ? CASES.filter((c) => ONLY.test(c.q)) : LIVE >= CASES.length ? CASES : [...CASES, ...CASES].slice(start, start + LIVE);
 let spent = 0;
 let failed = 0;
 const summary = [];
@@ -345,7 +353,7 @@ console.log(`\n${liveCases.length - failed}/${liveCases.length} live answers pas
 // question about one named customer, or about a portfolio figure, is matched to the facts it
 // asks for and checked against the database; every follow-up also gets the general checks: it
 // must be answerable (no "I don't have that information"), no placeholder, no invented company.
-const FOLLOWUP_MAX = Number(process.env.FOLLOWUP_MAX ?? 10);
+const FOLLOWUP_MAX = Number(process.env.FOLLOWUP_MAX ?? (process.env.EVAL_ONLY ? 0 : 10));
 const allCustomers = col(`select company_name from customers where ${ACTIVE}`);
 const named = (q) => allCustomers.filter((n) => new RegExp(`\\b${key(n)}\\b`, "i").test(q));
 const pct1 = (a, b) => Math.round((a / b) * 1000) / 10;
