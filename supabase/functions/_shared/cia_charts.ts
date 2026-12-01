@@ -44,6 +44,10 @@ export function buildCharts(i: Inputs): Chart[] {
   const charts: Chart[] = [];
   const add = (c: Chart | null) => { if (c && c.rows.length && c.rows.some((r) => r.value !== 0) && charts.length < 2) charts.push(c); };
 
+  // A question only about a score, its source or the accounts gets no payment or limit charts
+  // (founder 2026-11-30: a score-source answer showed days-late and limit-use charts).
+  if (/\b(score|rating|provider|bureau|agency|financial statements?|accounts)\b/.test(q) &&
+      !/\b(pay|pays|paid|paying|payments?|late|on.?time|overdue|aging|ageing|limit|balance|exposure|owe|utili[sz]ation)\b/.test(q)) return [];
   const asksPay = /\b(pay|pays|paid|paying|payments?|late|on.?time|days)\b/.test(q);
   const asksAging = /\b(aging|ageing|overdue|past due|outstanding|ar\b|receivable)/.test(q);
   const asksCountry = /\b(countr|geograph|region)/.test(q);
