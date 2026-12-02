@@ -334,7 +334,7 @@ function routeQuestion(question: string): Set<string> {
 
   // Also add customers if the question mentions a capitalized proper noun
   // that isn't a question word or generic term (likely a company name).
-  // This catches questions like 'Should I be worried about American Airlines?'
+  // This catches questions like 'Should I be worried about Carrick Process Equipment?'
   // where no keyword matches but a specific company is named.
   const PROPER_NOUN_STOPWORDS = new Set(["What", "Which", "Who", "How", "When", "Where", "Why", "The", "Their", "And", "For", "Has", "Have", "Does", "Should", "Could", "Would", "Tell", "Show", "Give", "Get", "I"]);
   const properNouns = (question.match(/[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*/g) ?? [])
@@ -648,7 +648,7 @@ async function fetchRelevantData(
     })(),
 
     // Payment trend per customer: the same view and figures as the Payment Behaviour page
-    // (last 90 days against the 90 before). 2026-11-18 eval: "how late does Triumph pay now"
+    // (last 90 days against the 90 before). 2026-11-18 eval: "how late does Carrick pay now"
     // came back as 29.8 days (the model's own average) instead of the page's 28.0.
     (async () => {
       const { data, error } = await supabase
@@ -1113,7 +1113,7 @@ function estimateCost(model: string, u: { input_tokens: number; output_tokens: n
 // ─── Saved answers (demo) ────────────────────────────────────────────────────
 
 // The demo's data only changes at a rebuild, so a saved answer is good until the next one
-// (was 6 hours; founder 2026-11-24, cost).
+// (was 6 hours; lowered for cost).
 const SAVED_ANSWER_MAX_AGE_MS = 24 * 3600 * 1000;
 /** Bump when the way CIA answers changes, so saved demo answers written before are not replayed. */
 const ANSWER_VERSION = 5; // 5: convergence list spliced in code (2026-11-24)
@@ -1330,7 +1330,7 @@ serve(async (req: Request) => {
     // cannot run up the bill: CIA_DEMO_DAILY_LIVE_CAP, default 300 (saved answers do not count).
     if (DEMO_MODE && !isInternalTest) {
       const cap = Number(Deno.env.get("CIA_DEMO_DAILY_LIVE_CAP") ?? "300");
-      // And a ceiling in dollars (founder 2026-11-24): the answers' estimated cost since the last
+      // And a ceiling in dollars: the answers' estimated cost since the last
       // refresh, CIA_DEMO_DAILY_USD_CAP, default $3.
       const usdCap = Number(Deno.env.get("CIA_DEMO_DAILY_USD_CAP") ?? "3");
       try {
@@ -1381,8 +1381,8 @@ serve(async (req: Request) => {
     const recordedSteps: string[] = [];
     const step = (label: string) => { recordedSteps.push(label); emit("step", { label }); };
 
-    // What this answer cost, measured from the API's own counts (2026-11-19: the founder hit the
-    // monthly limit; every answer now records its tokens and an estimated cost).
+    // What this answer cost, measured from the API's own counts (every answer
+    // records its tokens and an estimated cost).
     const usage = { input_tokens: 0, output_tokens: 0, web_searches: 0, calls: 0 };
     const addUsage = (u?: { input_tokens?: number; output_tokens?: number }) => {
       if (!u) return; usage.calls++; usage.input_tokens += u.input_tokens ?? 0; usage.output_tokens += u.output_tokens ?? 0;
@@ -1422,7 +1422,7 @@ serve(async (req: Request) => {
     // in Claude's response (quotes, backslashes, newlines in DB fields break output JSON)
     const contextParts: string[] = [];
     // The company's own Trade Credit Policy: the rules behind every alert and proposal, so an
-    // answer can say which rule applies (founder, 2026-11-20). Numbers come from the policy only.
+    // answer can say which rule applies. Numbers come from the policy only.
     const { policy: creditPolicy, groups: policyGroups, warning: policyWarning } = await loadPolicy(supabaseClient);
     if (policyWarning) console.error("[cia-agent]", policyWarning);
     contextParts.push("## COMPANY CREDIT POLICY (the rules CreditPilot's alerts and proposals follow)\n" + describePolicy(creditPolicy, policyGroups));
@@ -1442,7 +1442,7 @@ serve(async (req: Request) => {
     // Spliced in for {{CONVERGENCE_LIST}} (audit 2026-11-24: asked which customers are flagged by
     // several agents, the model wrote a placeholder of its own instead of the list).
     let convergenceBlock = "No customer is flagged by more than one agent in the last 90 days.";
-    // More complete lists built in code (founder 2026-11-24: no list the model writes itself).
+    // More complete lists built in code (no list the model writes itself).
     let newsBlock = "No customer has negative news in the last 90 days.";
     let eventsBlock = "No high or critical alerts in the last 30 days.";
     let industryBlock = "No industry signals in the last 90 days.";
@@ -1623,7 +1623,7 @@ serve(async (req: Request) => {
       }
     }
 
-      // Each named customer's score, where it comes from and when it changed (founder 2026-11-30:
+      // Each named customer's score, where it comes from and when it changed (
       // "what is Marlow's credit score source and rating agency?" got "CreditPilot does not identify
       // the provider", with no score, no date and no word on where the source is chosen).
       {
@@ -1644,7 +1644,7 @@ serve(async (req: Request) => {
       }
 
       // Financial statements of the customer(s) the question names, computed here: the basis
-      // for "ask for the latest accounts" in the next steps (2026-11-18: Arconic, score 58,
+      // for "ask for the latest accounts" in the next steps (2026-11-18: a customer with score 58,
       // no accounts on file, got "I don't have that information" instead).
       if (companyMentions.length && data.financials_settings) {
         const asOf = await appToday(supabaseClient); // the demo's build day on the demo
@@ -1906,7 +1906,7 @@ serve(async (req: Request) => {
     if (data.industry_signals && data.industry_signals.length > 0) {
       // One line per signal: the customers it was raised for and their combined balance, in code.
       const bySignal = new Map<string, { severity: string; names: Map<string, number>; sectors: Set<string> }>();
-      // Each exposed customer's score (founder 2026-11-24: "how many of the 22 steel-exposed customers
+      // Each exposed customer's score ("how many of the 22 steel-exposed customers
       // score below investment grade?" got "CreditPilot doesn't provide the scores": the question's
       // "steel" pulled in the Materials sector, so the 22 customers' records were not in the data).
       const scoreOf = new Map((data.industry_customers ?? []).map((c) => [c.company_name, c.credit_rating_score ?? null]));
@@ -1984,7 +1984,7 @@ serve(async (req: Request) => {
       ? `\nRequired step (include it in Suggested next steps): ask ${accountsNeeded.join(", ")} for the latest annual accounts, then re-score.` : ""));
 
     const context = contextParts.join("\n\n");
-    // Free audit (founder 2026-11-24): the internal tests can read the facts handed to the model,
+    // Free audit: the internal tests can read the facts handed to the model,
     // and the lists spliced in code, without the answer call. Only with the internal test secret.
     if (isInternalTest && body.context_only === true) {
       return jsonRes({
@@ -2002,7 +2002,7 @@ serve(async (req: Request) => {
     // Live web research (Perplexity for trade credit): for a question about named companies, a
     // sector, or what is happening now. The ledger stays the source of every figure about our
     // own customers; the web adds outside context, cited to its pages. CIA_WEB_SEARCH=off stops it.
-    // Off by default in the public demo (founder 2026-11-24: cost, and its companies are fictional);
+    // Off by default in the public demo (cost, and its companies are fictional);
     // CIA_WEB_SEARCH=on turns it back on there.
     const useWeb = (Deno.env.get("CIA_WEB_SEARCH") ?? (DEMO_MODE ? "off" : "on")) !== "off" && (
       companyMentions.length > 0 || !!sector ||
@@ -2042,7 +2042,7 @@ serve(async (req: Request) => {
       usage.web_searches += answerMessage.usage.web_searches;
       let rawAnswerText = answerMessage.text
         // "I don't have that information…" is for an answer with nothing else in it; when the
-        // advice answer goes on, the opening only says what is missing (2026-11-18 eval, Kaman
+        // advice answer goes on, the opening only says what is missing (2026-11-18 eval, one customer
         // insurance). A lookup about an unknown company keeps it (harness q8).
         .replace(advice ? /^\s*I don't have that information in the current data\.?\s*(?=\S[\s\S]{40,})/ : /(?!)/, "")
         // Any answer that goes on with figures from the data or a list does not open with what is
@@ -2052,7 +2052,7 @@ serve(async (req: Request) => {
         .replace(/^(\W*)([a-z])/, (_m: string, p: string, c: string) => p + c.toUpperCase())
         // A list marker must stand on its own line: the model sometimes wraps it in
         // brackets or puts it mid-sentence ("over their limit [{{HIGH_UTILIZATION_LIST}}].").
-        .replace(/\s*[\[(]\s*(\{\{\s*[A-Z_]+\s*\}\})\s*[\])]\.?/g, "\n\n$1\n")
+        .replace(/\s*[[(]\s*(\{\{\s*[A-Z_]+\s*\}\})\s*[\])]\.?/g, "\n\n$1\n")
         .replace(/([^\n])[ \t]*(\{\{\s*[A-Z_]+\s*\}\})/g, "$1\n\n$2")
         // A database field copied into the answer ("$291,000 (invoicing_currency=EUR)", follow-up audit
         // 2026-11-24): a parenthesis holding only field=value goes; a bare field= keeps its value.
@@ -2151,8 +2151,8 @@ serve(async (req: Request) => {
         // Bold markers left empty around a removed tag ("**[I1]**" -> "****").
         .replace(/\*{4}\s?/g, "")
         // Section sub-labels cited like sources ("(Getting worse list)").
-        .replace(/\s*[\[(](?:getting worse|improving|erratic|named customer\(s\)|high-risk|high-utilization)(?: list)?[\])]/gi, "")
-        // A customer's name used as a citation ("… 40 days late [Arconic Corporation]"): the
+        .replace(/\s*[[(](?:getting worse|improving|erratic|named customer\(s\)|high-risk|high-utilization)(?: list)?[\])]/gi, "")
+        // A customer's name used as a citation ("… 40 days late [Marlow Industrial Castings]"): the
         // numbered sources already say where it came from (2026-11-19).
         .replace(/\s*\[([^\]\n]{2,80})\](?!\()/g, (full: string, inner: string) => {
           const name = inner.trim().toLowerCase();
@@ -2163,8 +2163,8 @@ serve(async (req: Request) => {
         // Anything else in brackets is the model's own aside ("[critical priority]"): parentheses read better.
         .replace(/\[([^\]\n]{2,300})\](?!\()/g, "($1)")
         // Section names in prose ("Based on the OFFICIAL MULTI-SIGNAL CONVERGENCE LIST, …").
-        .replace(/\b(?:based on|according to|per|from) the \*{0,2}OFFICIAL [A-Z0-9 &()—–\-]+?\*{0,2}(?: data| section| list| figures)?(?:,|:)\s*/gi, "")
-        .replace(/\*{0,2}OFFICIAL [A-Z0-9 &()—–\-]+[A-Z)]\*{0,2}/g, "the data")
+        .replace(/\b(?:based on|according to|per|from) the \*{0,2}OFFICIAL [A-Z0-9 &()—–-]+?\*{0,2}(?: data| section| list| figures)?(?:,|:)\s*/gi, "")
+        .replace(/\*{0,2}OFFICIAL [A-Z0-9 &()—–-]+[A-Z)]\*{0,2}/g, "the data")
         // Table and section names (2026-11-24: "the CUSTOMERS TABLE and other data sections").
         .replace(/\b(?:the )?(?:CUSTOMERS|INVOICES|PAYMENT TRANSACTIONS|CREDIT EVENTS) TABLE\b/g, "CreditPilot's records")
         .replace(/\b(?:in |from )?the (?:[A-Z][a-z]+ ){1,3}(?:section|Section)\b/g, "")
@@ -2203,7 +2203,7 @@ serve(async (req: Request) => {
         confidence_reason: "See answer for details",
       };
       let metaMessage: Anthropic.Message | undefined;
-      // The grade is worked out in code from the citations (founder 2026-11-24, cost: the model
+      // The grade is worked out in code from the citations (cost: the model
       // grader re-sent all the data, about half the cost of an answer). CIA_CONFIDENCE_MODEL=on
       // brings the model grader back outside the demo.
       const modelGrade = !DEMO_MODE && Deno.env.get("CIA_CONFIDENCE_MODEL") === "on";
@@ -2253,7 +2253,7 @@ Schema: {"confidence":"High|Medium|Low","confidence_reason":"one plain sentence 
 
       // The reason is shown to the user: internal section and table names out (2026-11-18).
       meta.confidence_reason = String(meta.confidence_reason ?? "")
-        .replace(/\b(?:the )?\*{0,2}OFFICIAL(?: [A-Z0-9&()—–\-]+)+(?: section)?\*{0,2}/g, "the computed totals")
+        .replace(/\b(?:the )?\*{0,2}OFFICIAL(?: [A-Z0-9&()—–-]+)+(?: section)?\*{0,2}/g, "the computed totals")
         .replace(/\b(?:the )?CUSTOMERS TABLE\b/gi, "the customer records")
         .replace(/\b(?:the )?CREDIT EVENTS TABLE\b/gi, "the credit events")
         .replace(/\b(?:the )?INVOICES TABLE\b/gi, "the invoices")
@@ -2512,7 +2512,7 @@ Schema: {"confidence":"High|Medium|Low","confidence_reason":"one plain sentence 
     .select("id, company_name, company_type, credit_limit, current_exposure, credit_rating_score, credit_rating_previous_score, payment_on_time_rate, payment_trend, payment_health, policy_group")
     .in("id", customerIds);
   if (customersError) console.error("[cia-agent] customers query failed:", customersError.message);
-  // High risk customers are reviewed even without a new signal (policy, founder 2026-11-21).
+  // High risk customers are reviewed even without a new signal (policy).
   const { data: lowScored } = await supabaseClient
     .from("customers")
     .select("id, company_name, company_type, credit_limit, current_exposure, credit_rating_score, credit_rating_previous_score, payment_on_time_rate, payment_trend, payment_health, policy_group")
@@ -2762,7 +2762,7 @@ Schema: {"confidence":"High|Medium|Low","confidence_reason":"one plain sentence 
       macro_dimension_count: macroDims || undefined,
     }, rules.composite, rules.limit_review, rules.payments);
 
-    // Policy (founder, 2026-11-21): a High risk score always gets a proposal for a person to review.
+    // Policy: a High risk score always gets a proposal for a person to review.
     const highRisk = creditScore !== null && creditScore < rules.limit_review.distress_score_below;
     const bankrupt = prePetition.has(custId);
     if (!riskAssessment.recommend_action && !highRisk && !bankrupt) continue;
@@ -2775,7 +2775,7 @@ Schema: {"confidence":"High|Medium|Low","confidence_reason":"one plain sentence 
       credit_score: creditScore,
       on_time_rate: onTimeRate,
       is_strategic_account: (customer as any).policy_group === "strategic",
-      // One limit-use rule (founder 2026-11-23): the composite's threshold decides, here too.
+      // One limit-use rule: the composite's threshold decides, here too.
       action_threshold_pct: riskAssessment.adjusted_threshold,
       critical_utilization_pct: rules.utilization.critical_pct,
       pre_petition_usd: bankrupt ? prePetition.get(custId) : null,
@@ -2840,7 +2840,7 @@ Schema: {"confidence":"High|Medium|Low","confidence_reason":"one plain sentence 
   }
 
   // A cut a person rejected stays rejected for the policy's quiet period, unless it gets
-  // worse (policy.limit_review.rejection_quiet_days / reopen_extra_cut_pct; founder 2026-11-21).
+  // worse (policy.limit_review.rejection_quiet_days / reopen_extra_cut_pct).
   if (pendingActions.length > 0) {
     const ids = [...new Set(pendingActions.map((a: any) => a.customer_id))];
     const { data: rejectedRows } = await supabaseClient
@@ -2861,7 +2861,7 @@ Schema: {"confidence":"High|Medium|Low","confidence_reason":"one plain sentence 
   }
 
   if (pendingActions.length > 0) {
-    // F5 (2026-10-01, see CreditPilot_Deferred_Backlog.md): before inserting fresh
+    // Before inserting fresh
     // proposals, expire any existing 'pending' row for the same customer_id +
     // action_type (scoped to this run's is_demo value, so a demo run can never touch a
     // real/prod row and vice versa). Without this, a demo reset that flips old rows back

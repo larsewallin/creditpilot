@@ -8,7 +8,7 @@ const marlow = {
 };
 
 describe("buildCharts", () => {
-  it("no charts for a question only about the score and its source (founder 2026-11-30)", () => {
+  it("no charts for a question only about the score and its source", () => {
     expect(buildCharts({ ...marlow, question: "What is Marlow Industrial Castings' current credit score source and rating agency?" })).toEqual([]);
   });
   it("still charts a payment question about the same customer", () => {

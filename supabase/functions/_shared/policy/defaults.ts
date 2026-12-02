@@ -14,7 +14,7 @@ export const POLICY_DEFAULTS = {
   /**
    * How payment history is judged (analyse-payment-behaviour). Lateness is measured against
    * each customer's own payment terms (customers.payment_terms_days), so one policy fits
-   * net 15 and net 90 alike (founder, 2026-11-20).
+   * net 15 and net 90 alike.
    */
   payments: {
     /** Days after the due date a payment still counts as on time. */
@@ -56,7 +56,7 @@ export const POLICY_DEFAULTS = {
   /**
    * Limit reduction proposals for existing customers (calculate-credit-limit-proposal).
    * WHETHER to act on limit use is decided once, by composite.base_threshold_pct lowered by the
-   * customer's signals (founder 2026-11-23: one limit-use rule); these rules decide how much.
+   * customer's signals (one limit-use rule); these rules decide how much.
    */
   limit_review: {
     // On CreditPilot's one scale (score_scale.ts): High risk below 25, Elevated risk 25–39.
@@ -67,13 +67,13 @@ export const POLICY_DEFAULTS = {
     /** No single proposal cuts a limit by more than this %. */
     max_reduction_pct: 50,
     /**
-     * A High risk score (below distress_score_below) always gets a proposal (founder, 2026-11-21):
+     * A High risk score (below distress_score_below) always gets a proposal:
      * the limit comes down to what the customer owes plus this % headroom (0 = no new credit).
      */
     high_risk_headroom_pct: 0,
     /**
      * After a person rejects a proposed cut, no new proposal for that customer for this many
-     * days (founder, 2026-11-21), unless the new one cuts deeper by reopen_extra_cut_pct
+     * days, unless the new one cuts deeper by reopen_extra_cut_pct
      * points of the limit or more.
      */
     rejection_quiet_days: 30,
@@ -111,7 +111,7 @@ export const POLICY_DEFAULTS = {
     critical_from: 30,
   },
   /**
-   * Approval authority (founder, 2026-11-21): the largest credit limit a person may approve, by role.
+   * Approval authority: the largest credit limit a person may approve, by role.
    * 0 = no ceiling. A person can have their own amount (app_users.approval_limit_usd). Sales and
    * viewers never approve. Above someone's authority they recommend; someone with enough approves.
    */
@@ -134,7 +134,7 @@ export type PolicyOverrides = { [S in PolicySection]?: Partial<CreditPolicy[S]> 
 /**
  * A customer group overrides only the rules it needs (customers.policy_group = the group's key).
  * Stored whole as company_settings "policy.groups"; these starter groups are the default and
- * every one is editable (founder, 2026-11-20). Values are judgment starting points.
+ * every one is editable. Values are judgment starting points.
  */
 export interface PolicyGroup { name: string; note: string; overrides: PolicyOverrides }
 

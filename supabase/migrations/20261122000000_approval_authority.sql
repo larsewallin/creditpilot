@@ -1,5 +1,5 @@
 -- 20261122000000_approval_authority.sql
--- Approval authority (founder, 2026-11-21): each user can approve a credit limit up to an
+-- Approval authority: each user can approve a credit limit up to an
 -- amount set by role in the Trade Credit Policy (company_settings "policy.approvals":
 -- credit analyst $250k, credit manager $1M, admin no ceiling), or by a per-person amount.
 -- Above it, the user recommends and the action waits for someone with enough authority.

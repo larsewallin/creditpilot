@@ -1,5 +1,5 @@
 -- 20261117020000_demo_third_party_ratings.sql
--- Same statements as scripts/demo-third-party-ratings.sql (keep the two in step).
+-- Data fix for the first demo portfolio (since replaced by the story table).
 
 -- Demo sample data: no real rating agency or bureau names on invented scores, ratings
 -- or news. Every sample score reads "Third-party rating" (provider id "other": a

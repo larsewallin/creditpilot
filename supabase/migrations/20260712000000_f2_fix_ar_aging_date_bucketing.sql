@@ -2,7 +2,7 @@
 -- column instead of computing (p_as_of - due_date) live. This meant snapshots
 -- never reflected the passage of real time -- an invoice's bucket only updated
 -- when something rewrote days_overdue (e.g. a CSV re-upload), not as it aged.
--- See docs/CreditPilot_Deferred_Backlog.md F2 for full history.
+--
 
 CREATE OR REPLACE FUNCTION public.fn_refresh_ar_aging(p_customer_id uuid, p_as_of date DEFAULT CURRENT_DATE) RETURNS void
     LANGUAGE plpgsql

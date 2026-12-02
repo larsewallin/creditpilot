@@ -1,4 +1,4 @@
--- Credit providers' reports attached to a credit application (founder, 2026-11-18: the third-party
+-- Credit providers' reports attached to a credit application (the third-party
 -- report is the default credit score source). A private bucket: no policies for anon or
 -- authenticated, so only the onboarding function (service role) reads or writes it; people get
 -- a short-lived signed link from that function.

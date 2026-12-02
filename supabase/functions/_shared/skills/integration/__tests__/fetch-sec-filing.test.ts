@@ -39,7 +39,7 @@ describe("fetchSecFilings", () => {
   it("empty providers array → returns []", async () => {
     const result = await fetchSecFilings({
       cik: "1021162",
-      company_name: "Triumph Group",
+      company_name: "Granitefold Engineering",
       providers: [],
     });
     expect(result).toEqual([]);

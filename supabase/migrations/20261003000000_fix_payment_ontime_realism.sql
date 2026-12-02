@@ -6,7 +6,7 @@
 -- new ones that are still deterministic and still compute to the SAME
 -- intended persona health (verified offline against the real
 -- analyse-payment-behaviour.ts logic, ported 1:1 to Python for generation --
--- see tests/payments/intended.json / verify-payments.mjs to re-check after
+-- re-check after
 -- applying), but are no longer uniformly one sign across all 8 transactions.
 --
 -- WHY: found 2026-10-02 reviewing the live Payments page -- the On-time

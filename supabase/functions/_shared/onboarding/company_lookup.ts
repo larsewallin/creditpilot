@@ -32,7 +32,7 @@ export interface LookupResult {
 }
 
 /**
- * Funds, ETFs and other investment vehicles are never trade customers (founder, 2026-11-18):
+ * Funds, ETFs and other investment vehicles are never trade customers:
  * they are left out of the application search. GLEIF marks funds (`kind: "fund"`); names
  * catch the ones registered as ordinary entities ("EOSE 2x Daily ETF").
  */

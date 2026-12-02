@@ -294,7 +294,7 @@ describe("calculateCreditLimitProposal", () => {
   });
 });
 
-describe("customer in bankruptcy (founder, 2026-11-21)", () => {
+describe("customer in bankruptcy", () => {
   it("holds the limit at $0 whatever the score, limit use or caps", () => {
     const p = calculateCreditLimitProposal({ current_limit: 1_200_000, current_exposure: 1_080_000, days_over_90: 0, utilization_pct: 90, credit_score: 28, pre_petition_usd: 580_000 });
     expect(p.action).toBe("reduce");
@@ -309,7 +309,7 @@ describe("customer in bankruptcy (founder, 2026-11-21)", () => {
   });
 });
 
-describe("a new limit below the balance says what it means (founder 2026-11-23)", () => {
+describe("a new limit below the balance says what it means", () => {
   it("states the amount owed, the hold on new orders and what to collect first", () => {
     const r = calculateCreditLimitProposal({
       current_limit: 750_000, current_exposure: 929_500, days_over_90: 0, utilization_pct: 123.93,

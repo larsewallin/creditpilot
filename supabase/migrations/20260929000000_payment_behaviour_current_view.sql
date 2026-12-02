@@ -27,7 +27,7 @@
 --
 -- Scope matches the agent's: customers with current_exposure > 0 only.
 -- days_early_late is negative = paid early, positive = paid late, per
--- docs/DEMO_DATA_CONTRACT.md.
+--
 
 CREATE OR REPLACE VIEW v_payment_behaviour_current AS
 SELECT

@@ -207,7 +207,7 @@ const CASES = [
   // Charts are computed in code from the rows read: one named customer gets its payment trend.
   { q: "How late does Marlow Industrial Castings pay now compared with before?", check: () => [
       (last.charts ?? []).some((c) => /days late/.test(c.title) && c.rows.length === 2) || "no payment-trend chart"] },
-  // Scores on CreditPilot's scale (founder 2026-11-19): 58 is Adequate, not a reason to cut a limit;
+  // Scores on CreditPilot's scale: 58 is Adequate, not a reason to cut a limit;
   // an agency's watch is a long-term view, not a reason on its own.
   { q: "Should I reduce Dunmore Machine Tool's credit limit?", check: (a) => [
       /adequate/i.test(a) || `${C.dunmore[1]}/100 not described as Adequate`,
@@ -218,7 +218,7 @@ const CASES = [
   { q: "Where are steel prices heading, and which of our customers are exposed?", check: (a) => [
       /\$[\d,.]+/.test(a) || "no exposure figure from our data",
       ...C.industry.map((n) => mentions(a, n) || `${n} (flagged by the industry agent) missing`),
-      // Web research is off in the public demo (founder 2026-11-24); EXPECT_WEB=1 where it is on.
+      // Web research is off in the public demo; EXPECT_WEB=1 where it is on.
       !process.env.EXPECT_WEB || (last.sources ?? []).some((s) => s.source_type === "web" && /^https?:/.test(s.url ?? "")) || "no web page cited",
       (last.sources ?? []).every((s, i) => s.n === i + 1) || "citation numbers out of order"] },
   // A follow-up that names no company carries the earlier question's company over.
@@ -282,7 +282,7 @@ const CASES = [
 ];
 
 import { appendFileSync } from "node:fs";
-// ── Phase 1, free: the facts handed to the model (founder 2026-11-24: an audit must not cost
+// ── Phase 1, free: the facts handed to the model (an audit must not cost
 // money). For every question, the CIA returns the data and computed lists it would answer from,
 // without the answer call; each fact the question needs must be in them. This is where most
 // errors were (thresholds, rankings, a currency total): checked on every run at no cost.
@@ -348,7 +348,7 @@ for (const [i, c] of liveCases.entries()) {
 }
 console.log(`\n${liveCases.length - failed}/${liveCases.length} live answers passed their checks`);
 
-// ── Follow-up audit (founder 2026-11-24: "make sure most of the follow-up questions the CIA is
+// ── Follow-up audit ("make sure most of the follow-up questions the CIA is
 // suggesting are audited"). Every follow-up suggested above is asked (up to FOLLOWUP_MAX). A
 // question about one named customer, or about a portfolio figure, is matched to the facts it
 // asks for and checked against the database; every follow-up also gets the general checks: it

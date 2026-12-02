@@ -70,6 +70,6 @@ Trade Credit Policy and editable per company.
 
 ## Changing an answer
 
-If the founder disagrees with a memo or an outcome, change the fixture's
+If you disagree with a memo or an outcome, change the fixture's
 `expect` (and `why`) first, then the code. A disagreement found in memo
 review becomes a new case (G15, G16, …).

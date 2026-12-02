@@ -9,7 +9,7 @@ import { DEMO_MODE } from "@/lib/constants";
 
 const TRY = [
   { q: "Should I reduce Marlow Industrial Castings' credit limit?", hint: "Advice with next steps" },
-  // Web research is off in the public demo (founder 2026-11-24, cost): the industry agent's own signal answers it.
+  // Web research is off in the public demo (cost): the industry agent's own signal answers it.
   DEMO_MODE
     ? { q: "Where are steel prices heading, and which of our customers are exposed?", hint: "Industry risk" }
     : { q: "Where are steel prices heading, and which of our customers are exposed?", hint: "Searches the web", web: true },

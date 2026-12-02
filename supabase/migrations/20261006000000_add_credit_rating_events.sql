@@ -7,8 +7,7 @@
 --       every insert would fail with 23514 (same failure mode as 20260930090000).
 -- SCOPE: demo customers only (fixed UUIDs). Current scores/raw ratings are NOT changed,
 --       only credit_rating_previous_score and credit_rating_updated_at.
---       Triumph 47->32 (medium, action), Heliogen 48->22 (high, action),
---       Spirit AeroSystems 58->52 (low), Bloom Energy 38->45 (upgrade).
+--       Four demo customers of the first demo portfolio (since replaced by the story table).
 -- HOW:  migrate.sh wraps this in a transaction; do not add BEGIN/COMMIT here.
 
 ALTER TABLE credit_events
@@ -33,9 +32,9 @@ UPDATE customers AS c
 SET credit_rating_previous_score = v.prev,
     credit_rating_updated_at     = now() - v.age
 FROM (VALUES
-  ('c0000001-0000-0000-0000-000000000021'::uuid, 47::numeric, interval '4 days'),  -- Triumph Group
-  ('c0000001-0000-0000-0000-000000000049'::uuid, 48::numeric, interval '2 days'),  -- Heliogen
-  ('c0000001-0000-0000-0000-000000000010'::uuid, 58::numeric, interval '6 days'),  -- Spirit AeroSystems
-  ('c0000001-0000-0000-0000-000000000047'::uuid, 38::numeric, interval '5 days')   -- Bloom Energy
+  ('c0000001-0000-0000-0000-000000000021'::uuid, 47::numeric, interval '4 days'),  -- demo customer
+  ('c0000001-0000-0000-0000-000000000049'::uuid, 48::numeric, interval '2 days'),  -- demo customer
+  ('c0000001-0000-0000-0000-000000000010'::uuid, 58::numeric, interval '6 days'),  -- demo customer
+  ('c0000001-0000-0000-0000-000000000047'::uuid, 38::numeric, interval '5 days')   -- demo customer
 ) AS v(id, prev, age)
 WHERE c.id = v.id;

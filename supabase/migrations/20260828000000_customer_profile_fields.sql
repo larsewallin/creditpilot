@@ -1,4 +1,4 @@
--- Adds new customer profile fields designed in docs/CUSTOMER_PROFILE_FIELDS.md:
+-- Adds new customer profile fields for the customer profile:
 -- structured company/address details not previously captured, plus a new
 -- identifier type (tax_id) for customer_identifiers. Additive only -- does
 -- not touch or deprecate customers.headquarters (that migration is deferred

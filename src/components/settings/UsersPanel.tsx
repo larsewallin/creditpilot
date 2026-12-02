@@ -1,6 +1,6 @@
 /**
  * Settings › Users and authorities: each user's role and how large a credit limit they may
- * approve (founder, 2026-11-21). Empty = the role's amount from the policy
+ * approve. Empty = the role's amount from the policy
  * (Credit policy › Approval authority). Only admins change these; every change is logged.
  */
 import { useEffect, useState } from "react";

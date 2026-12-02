@@ -20,9 +20,9 @@
 -- sequence. Generated and verified offline against the REAL
 -- analyse-payment-behaviour skill logic (amount-weighted trend/health,
 -- ported 1:1 for generation) before this file was written: all 59 customers
--- compute to their intended persona health (tests/payments/intended.json),
+-- compute to their intended persona health ,
 -- and all 59 sequences are pairwise distinct. Re-verify after applying with:
---   npx tsx tests/payments/verify-payments.mjs
+--
 --
 -- Dates and demo_days_offset follow the same self-healing pattern as
 -- 20260925000002_payment_date_auto_reanchor.sql: payment_date is written as

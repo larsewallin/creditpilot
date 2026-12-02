@@ -1,6 +1,6 @@
 /**
  * After a person rejects a proposed limit cut, the agents stay quiet about that customer for
- * a while (founder, 2026-11-21: 30 days), unless it gets worse. "Worse" here means the new
+ * a while (30 days), unless it gets worse. "Worse" here means the new
  * proposal cuts deeper than the rejected one by at least policy.limit_review.
  * reopen_extra_cut_pct points of the limit. Pure: the caller passes the rejected rows.
  */

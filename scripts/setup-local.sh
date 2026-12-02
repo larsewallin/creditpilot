@@ -42,21 +42,9 @@ case "$DB_URL" in *127.0.0.1*|*localhost*) ;; *) echo "❌ Refusing: the databas
 echo "   Database, auth and functions are up (migrations applied)."
 
 if [ "$MODE" = "demo" ]; then
-  say "3/5 Loading the starter data (Reset Demo then builds the 40-customer demo portfolio)…"
-  # Marker: a seed customer (migrations alone add only the 23 fixture customers).
-  HAS_SEED="$(psql "$DB_URL" -tAc "select count(*) from public.customers where id = 'c0000001-0000-0000-0000-000000000038'" 2>/dev/null || echo 0)"
-  if [ "$HAS_SEED" = "0" ]; then
-    # pg_dump 18 adds \restrict lines that older psql versions do not know, and empties
-    # search_path, which the database's triggers (unqualified table names) need.
-    grep -v -e '^\\\(un\)\?restrict ' -e "^SELECT pg_catalog.set_config('search_path', '', false);" supabase/seed.sql \
-      | psql "$DB_URL" -q -v ON_ERROR_STOP=1 >/dev/null
-    echo "   Loaded $(psql "$DB_URL" -tAc 'select count(*) from public.customers') customers."
-  else
-    echo "   Already loaded ($(psql "$DB_URL" -tAc 'select count(*) from public.customers') customers)."
-  fi
+  say "3/5 Demo mode: the 40-customer demo portfolio is built by Reset Demo (step 5 below)."
   # Signed-out visitors may read the demo (supabase/migrations/20261117010000_lock_down_public_access.sql).
   psql "$DB_URL" -q -c "update public.instance_settings set public_demo = true, updated_at = now()"
-  psql "$DB_URL" -q -v ON_ERROR_STOP=1 -f scripts/demo-third-party-ratings.sql >/dev/null
 else
   say "3/5 Empty database: no sample data loaded."
   # Your own data: nothing is readable without signing in.

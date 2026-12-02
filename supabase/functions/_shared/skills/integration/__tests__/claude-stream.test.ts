@@ -22,7 +22,7 @@ describe("streamClaude", () => {
       { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Let me search." } },
       { type: "content_block_stop", index: 0 },
       { type: "content_block_start", index: 1, content_block: { type: "server_tool_use", id: "s1", name: "web_search", input: {} } },
-      { type: "content_block_delta", index: 1, delta: { type: "input_json_delta", partial_json: "{\"query\":\"Boeing " } },
+      { type: "content_block_delta", index: 1, delta: { type: "input_json_delta", partial_json: "{\"query\":\"Port " } },
       { type: "content_block_delta", index: 1, delta: { type: "input_json_delta", partial_json: "strike\"}" } },
       { type: "content_block_stop", index: 1 },
       { type: "content_block_start", index: 2, content_block: { type: "web_search_tool_result", content: [{}, {}, {}] } },
@@ -44,9 +44,9 @@ describe("streamClaude", () => {
     expect(r.text).toBe("Exposure is $2M [C1]. Workers are on strike [W1]");
     expect(streamed).toBe(r.text);
     expect(resets).toBe(1);
-    expect(steps).toEqual(["Searching the web: Boeing strike", "Reading 3 web results"]);
+    expect(steps).toEqual(["Searching the web: Port strike", "Reading 3 web results"]);
     expect(r.web).toEqual([{ url: "https://a.com/x", title: "A", cited_text: "strike" }]);
-    expect(r.searches).toEqual(["Boeing strike"]);
+    expect(r.searches).toEqual(["Port strike"]);
     expect(r.stop_reason).toBe("end_turn");
   });
 

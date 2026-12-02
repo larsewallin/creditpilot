@@ -1,7 +1,7 @@
 -- Deterministic multi-signal convergence, found during the CIA list-completeness
 -- audit. credit_events' fetch in cia-agent was capped at LIMIT 30 (row count, not
 -- time-based), which silently cut off real events for customers whose events
--- ranked below the cutoff -- confirmed live: Triumph Group Inc and Atlas Precision
+-- ranked below the cutoff -- confirmed live: two demo customers
 -- Manufacturing's 2nd/3rd events ranked 32/33/35, past the cap, making them
 -- invisible to "which customers are flagged by multiple agents" questions even
 -- though they genuinely qualify. A real GROUP BY + HAVING aggregation is correct

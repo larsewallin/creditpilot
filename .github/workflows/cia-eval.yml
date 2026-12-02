@@ -11,7 +11,7 @@ on:
         required: false
         default: ""
   # Weekly (Mondays) since 2026-11-19. Every question's facts are checked free (no answer call); 15 live answers
-  # (a different 15 each week) and 10 of their follow-ups cost about $0.40 (founder 2026-11-24).
+  # (a different 15 each week) and 10 of their follow-ups cost about $0.40.
   schedule:
     - cron: "17 11 * * 1"
   pull_request:

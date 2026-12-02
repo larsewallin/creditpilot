@@ -10,7 +10,6 @@ on:
   pull_request:
     paths:
       - supabase/migrations/**
-      - supabase/seed.sql
       - supabase/config.toml
       - scripts/setup-local.sh
       - scripts/create-demo-users.mjs
@@ -45,7 +44,6 @@ jobs:
           echo "invoices:             $(q 'select count(*) from invoices')"
           echo "payment_transactions: $(q 'select count(*) from payment_transactions')"
           echo "cron jobs:            $(q "select string_agg(jobname, ', ' order by jobname) from cron.job")"
-          [ "$(q "select count(*) from customers where id::text like 'c000000%'")" -ge 59 ] || { echo "::error::demo customers missing"; exit 1; }
           [ "$(q "select count(*) from cron.job where jobname = 'agent-scheduler'")" = 1 ] || { echo "::error::agent-scheduler job missing"; exit 1; }
           [ "$(q "select count(*) from information_schema.columns where table_name = 'customers' and column_name = 'financials_fye'")" = 1 ] || { echo "::error::schema incomplete"; exit 1; }
       - name: Check who can read, write and execute what
@@ -64,5 +62,11 @@ jobs:
           cat /tmp/s.json; echo
           [ "$CODE" = 200 ] || { tail -50 /tmp/functions.log; echo "::error::agent-scheduler did not answer"; exit 1; }
           jq -e '.mode == "demo" and (.started | length) == 0' /tmp/s.json >/dev/null || { echo "::error::the demo scheduler must start nothing"; exit 1; }
+      - name: Reset Demo builds the 40-customer demo
+        run: |
+          eval "$(npx --yes supabase@3.1.0 status -o env | grep -E '^(API_URL|ANON_KEY|DB_URL)=')"
+          curl -sf --max-time 300 -X POST "$API_URL/functions/v1/demo-actions" -H "Authorization: Bearer $ANON_KEY" -H "apikey: $ANON_KEY" -H 'Content-Type: application/json' --data '{"action":"reset","replay":false}' >/dev/null || { tail -40 /tmp/functions.log; echo "::error::Reset Demo failed"; exit 1; }
+          N="$(psql "$DB_URL" -tAc "select count(*) from customers where lifecycle_status = 'active'")"
+          echo "demo customers: $N"; [ "$N" -ge 40 ] || { echo "::error::Reset Demo did not build the demo"; exit 1; }
       - name: Build the web app
         run: npm run build

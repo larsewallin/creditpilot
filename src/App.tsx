@@ -99,7 +99,7 @@ const App = () => (
           <Route path="/login" element={<Login />} />
           {/* Outside the demo every page needs a signed-in CreditPilot user; the database enforces the same. */}
           <Route element={DEMO_MODE ? <SidebarLayout /> : <RequireAuth><SidebarLayout /></RequireAuth>}>
-            {/* The assistant is the start page (founder, 2026-11-19: the demo leads with the CIA). */}
+            {/* The assistant is the start page (the demo leads with the CIA). */}
             <Route path="/" element={<Navigate to="/cia" replace />} />
             <Route path="/events" element={<CreditEvents />} />
             <Route path="/actions" element={<Actions />} />
@@ -113,7 +113,7 @@ const App = () => (
             <Route path="/fx" element={<FxRisk />} />
             <Route path="/customers" element={<Customers />} />
             {DEMO_MODE ? (
-              // The demo focuses on the CIA: onboarding shows a note (founder, 2026-11-18).
+              // The demo focuses on the CIA: onboarding shows a note.
               <Route path="/new-customers/*" element={<RequireAuth><OnboardingDemoNotice /></RequireAuth>} />
             ) : (<>
             <Route path="/new-customers" element={<RequireAuth><NewCustomers /></RequireAuth>} />

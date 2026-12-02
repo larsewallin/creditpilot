@@ -41,7 +41,7 @@ The **Demo stories** workflow (`.github/workflows/demo-stories.yml`, daily and o
 
 ## On your own computer
 
-`scripts/setup-local.sh` starts a local Supabase stack, applies the schema and loads the demo. See the [README](../README.md#run-it-yourself).
+`scripts/setup-local.sh` starts a local Supabase stack and applies the schema; Reset Demo then builds the demo portfolio. See the [README](../README.md#run-it-yourself).
 
 ## Moving to your own data
 

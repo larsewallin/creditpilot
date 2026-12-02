@@ -135,7 +135,7 @@ describe("customer groups", () => {
   });
 });
 
-describe("High risk always gets a proposal (founder, 2026-11-21)", () => {
+describe("High risk always gets a proposal", () => {
   it("cuts a High risk customer's limit to what it owes, even at low limit use", () => {
     const r = calculateCreditLimitProposal({ current_limit: 600_000, current_exposure: 298_000, days_over_90: 0, utilization_pct: 49.7, credit_score: 5 });
     expect(r.action).toBe("reduce");
