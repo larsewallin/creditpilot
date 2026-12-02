@@ -107,8 +107,14 @@ New analysts can be added by anyone: a new agent watches one source and writes e
 
 ## Who's building this
 
-Hi, I'm Lars. I've spent the last two decades in trade and receivables finance, and I started this project to push the limits of what's possible to build. I'm not married to a specific model, but it has been built mainly with Claude Code.
+I have spent the last two decades in trade and receivables finance. I'm a non-technical person exploring what tools can be built for trade credit.
+
+I'm not looking to build a SaaS product, more a framework for what an internal tool could look like.
 
 I believe agents will run a big part of companies' finance and operations. This is a way to explore what that could look like: the advantages and the challenges of building internal tools with AI.
 
-Follow along as new agents ship, or reach out if you're exploring something similar at your own company. [Connect on LinkedIn](https://www.linkedin.com/in/larsewallin/)
+This project has been built mainly using Claude Code.
+
+For other projects: [larsewallin.com](https://larsewallin.com)
+
+Let's connect on [LinkedIn](https://www.linkedin.com/in/larsewallin/).

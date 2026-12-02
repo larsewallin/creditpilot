@@ -182,8 +182,14 @@ MIT: use it, fork it, build on it.
 
 ## About
 
-I have spent the last two decades in trade and receivables finance. By day I work in trade credit insurance at Coface and at night I take a stab at this project to try and push the limits on what's possible to build. I'm not married to a specific model, but this project has been built mainly using Claude Code.
+I have spent the last two decades in trade and receivables finance. I'm a non-technical person exploring what tools can be built for trade credit.
 
-Follow along as new agents ship, or reach out if trade credit insurance is relevant to your business.
+I'm not looking to build a SaaS product, more a framework for what an internal tool could look like.
 
-Let's connect! [Connect on LinkedIn](https://www.linkedin.com/in/larsewallin/)
+I believe agents will run a big part of companies' finance and operations. This is a way to explore what that could look like: the advantages and the challenges of building internal tools with AI.
+
+This project has been built mainly using Claude Code.
+
+For other projects: [larsewallin.com](https://larsewallin.com)
+
+Let's connect on [LinkedIn](https://www.linkedin.com/in/larsewallin/).
