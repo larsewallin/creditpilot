@@ -1,10 +1,10 @@
 # CreditPilot
 
-**Perplexity for trade credit.** Ask anything about your receivables in plain English. The assistant reads your customers, invoices, payments and the alerts its monitoring agents raise, checks the web for current news (on your own install), and cites every figure it gives you. Agents can propose actions, such as a lower credit limit, but nothing changes until a person approves it. Every rule behind an alert or a proposal comes from the company's own **[Credit Policy](#the-credit-policy)**.
+**Perplexity for trade credit.** Ask anything about your customer portfolio in plain English. The assistant reads your customers, invoices, payments and the alerts its monitoring agents raise, checks the web for current news (on your own install), and cites every figure it gives you. Agents can propose actions, such as a lower credit limit, but nothing changes until a person approves it. Every rule behind an alert or a proposal comes from the company's own **[Credit Policy](#the-credit-policy)**.
 
 Open source (MIT). **Live demo: [creditpilot.vercel.app](https://creditpilot.vercel.app)**, no sign-up needed.
 
-![Ask anything about your receivables](docs/images/cia-home.jpg)
+![Ask anything about your customer portfolio](docs/images/cia-home.jpg)
 
 ---
 

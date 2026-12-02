@@ -27,7 +27,7 @@ export function AskHome() {
     <div className="max-w-[720px] mx-auto pt-16 pb-24 space-y-8">
       <div className="text-center space-y-2">
         <h1 className="text-2xl font-semibold text-gray-900 flex items-center justify-center gap-2">
-          <Sparkles className="h-6 w-6 text-primary" />Ask anything about your receivables
+          <Sparkles className="h-6 w-6 text-primary" />Ask anything about your customer portfolio
         </h1>
         <p className="text-sm text-muted-foreground">
           {DEMO_MODE
