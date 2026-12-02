@@ -85,7 +85,7 @@ Not yet in the policy: the age bands for overdue invoices, the severity of SEC f
 
 ## The demo, and running it on your own data
 
-**The demo** runs on a sample portfolio, so anyone can try it without setup. On the sign-in page, try it as a credit manager, a credit analyst or a sales rep. Every company in it is fictional, and so is every score, limit, invoice, payment, event and news item. The demo is shared by every visitor and replays the same story each day with today's dates. New customers (onboarding) is not available in the demo; it works on your own CreditPilot. Real in the demo: the CIA's answers, written live by an AI model (10 questions a day per visitor).
+**The demo** runs on a sample portfolio, so anyone can try it without setup. On the sign-in page, try it as a credit manager, a credit analyst or a sales rep. Every company in it is fictional, and so is every score, limit, invoice, payment, event and news item. The demo is shared by every visitor and replays the same story each day with today's dates. New customers (onboarding) is not available in the demo; it works on your own CreditPilot. Real in the demo: the CIA's answers, written live by an AI model (10 questions a day per visitor). **Web research is turned off in the demo**, since its companies are fictional: the CIA answers from CreditPilot's data only. On your own CreditPilot it also checks the web for current news and cites the pages.
 
 **Your own data** stays yours: a company runs CreditPilot in its own Supabase project, or entirely locally, and nothing touches this project's infrastructure. The repo's RUN_IT_YOURSELF guide covers both.
 
