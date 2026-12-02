@@ -1,7 +1,7 @@
 name: Deploy
 
 # Ships main to production: automatically after every push (merge) to main,
-# or by hand with Actions → Deploy → Run workflow (founder 2026-11-13).
+# or by hand with Actions → Deploy → Run workflow.
 #
 # 0. Copies the service settings (COMPANY_LOOKUP_URL, TCM_API_URL and the connector keys in scripts/sync-function-secrets.sh, each only if set; Keen's key comes from
 #    the Connect Keen workflow) from

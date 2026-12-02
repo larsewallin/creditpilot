@@ -110,7 +110,7 @@ Reusable logic in `supabase/functions/_shared/skills/`:
 
 ## Database
 
-Supabase Postgres. Schema is defined by `supabase/migrations/00000000000000_baseline.sql` (a full dump of the live schema at the time it was created) plus a real, growing chain of dated migrations layered on top of it since — no longer a single self-contained baseline; both are applied in filename order by `supabase db push`. Prior (pre-baseline) migration history (57 files) is preserved for reference in `supabase/migrations_archive/` but is no longer applied. The demo portfolio is not in the migrations: it is built from the story table (`_shared/demo/stories.ts`) by the rebuild; see [DEMO_MODE.md](DEMO_MODE.md).
+Supabase Postgres. Schema is defined by `supabase/migrations/00000000000000_baseline.sql` (a full dump of the live schema at the time it was created) plus a real, growing chain of dated migrations layered on top of it since — no longer a single self-contained baseline; both are applied in filename order by `supabase db push`. The demo portfolio is not in the migrations: it is built from the story table (`_shared/demo/stories.ts`) by the rebuild; see [DEMO_MODE.md](DEMO_MODE.md).
 
 ### Core tables
 
@@ -169,7 +169,7 @@ cia-agent reads credit_events where cia_processed = false
     │        events — confirmed BROKEN: these event_type values aren't in the
     │        credit_events CHECK constraint, so every insert silently fails
     │        (error only console.error'd). Zero such rows exist in production.
-    │        Deferred to v3/v4 — see docs/archive/CreditPilot_Deferred_Backlog.md.
+    │        Not built yet.
     ├──► writes pending_actions (proposed actions) ← sole owner
     └──► marks source events cia_processed = true
     │

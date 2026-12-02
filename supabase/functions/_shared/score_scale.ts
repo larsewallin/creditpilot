@@ -1,5 +1,5 @@
 /**
- * How CreditPilot reads a 0–100 credit score (founder, 2026-11-19: "58/100 is good; it is not a
+ * How CreditPilot reads a 0–100 credit score ("58/100 is good; it is not a
  * reason to reduce a limit"). The bands are Keen's published labels, on a short-term trade-credit
  * horizon (receivables due within a year), not a rating agency's 3–5-year view.
  */

@@ -9,7 +9,7 @@ import type { OnboardingSettings } from "./types.ts";
 export const ONBOARDING_DEFAULTS: OnboardingSettings = {
   template: {
     // Trade references asked for, by the applicant's size (latest revenue) and score
-    // (founder, 2026-11-20: a large company needs none). Unknown revenue counts as small.
+    // (a large company needs none). Unknown revenue counts as small.
     trade_references: {
       large_revenue_usd: 500_000_000,
       large: 0,
@@ -36,9 +36,9 @@ export const ONBOARDING_DEFAULTS: OnboardingSettings = {
     // Balance-sheet caps are reduced by how much the statements can be relied on.
     statement_haircuts_pct: { audited: 0, reviewed: 15, compiled: 30, tax_return: 30, management: 50 },
     macro_haircut_pct: 20,
-    // Share of the cap by the score's label (founder, 2026-11-20): Adequate and better are good
+    // Share of the cap by the score's label: Adequate and better are good
     // credits; other warnings (country, FX, screening) have their own rules. No size exception
-    // for Elevated (founder, 2026-11-21).
+    // for Elevated.
     score_multipliers: { very_strong: 1, strong: 1, adequate: 1, watch: 0.8, elevated: 0.5, high_risk: 0 },
     higher_limit_note_ratio: 1.2,
     rounding_usd: 5_000,

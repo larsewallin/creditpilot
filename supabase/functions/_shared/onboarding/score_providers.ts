@@ -85,7 +85,7 @@ export const PROVIDER = Object.fromEntries(SCORE_PROVIDERS.map((p) => [p.id, p])
 
 /** What Settings and the form show: id, name and scale. */
 /**
- * Keen is paused in onboarding until it is fully developed (founder, 2026-11-18): it is left out
+ * Keen is paused in onboarding until it is fully developed: it is left out
  * of every score order and of the providers Settings offers. Its code stays; set true to bring it back.
  */
 export const KEEN_IN_ONBOARDING = false;

@@ -1,5 +1,5 @@
 /**
- * The public demo focuses on the CIA (founder, 2026-11-18): New customers stays in the sidebar,
+ * The public demo focuses on the CIA: New customers stays in the sidebar,
  * and opening it shows this note instead of the onboarding flow. Onboarding is in the open-source
  * code and works on a company's own CreditPilot.
  */

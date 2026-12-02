@@ -1,5 +1,5 @@
 -- 20261122020000_payment_view_follows_policy.sql
--- The Payments page view follows the company's Trade Credit Policy (founder, 2026-11-20),
+-- The Payments page view follows the company's Trade Credit Policy,
 -- like payment-behaviour-agent does, so the page and the agents never disagree:
 --   * on time = paid within policy.payments.grace_days of the due date (default 5);
 --   * deterioration / improvement swings are a share of each customer's own terms

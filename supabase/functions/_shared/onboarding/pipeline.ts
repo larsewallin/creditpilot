@@ -36,7 +36,7 @@ export interface RunOptions {
     fraud_flags_accepted?: boolean;
   };
   /** The public demo: every application gets this score, so the demo shows the workflow, not
-   *  the data (founder, 2026-11-18). Never set outside the demo. */
+   *  the data. Never set outside the demo. */
   demoScore?: number;
   /** Keen paused (KEEN_IN_ONBOARDING false): not asked for a score, and every application above
    *  the threshold needs a third-party score. The edge function sets it; tests choose. */
@@ -232,7 +232,7 @@ function completenessGaps(app: CreditApplication, s: OnboardingSettings, asOf: s
   if (!app.country_code) missing.push("country_code");
   if (!app.credit_request.amount_usd) missing.push("credit_request.amount_usd");
   // Above the threshold a credit score is needed. With Keen: a private company's statements (a
-  // listed one is read from its 10-K) or a third-party score. Keen paused (founder, 2026-11-18):
+  // listed one is read from its 10-K) or a third-party score. Keen paused:
   // every company needs the credit provider's report.
   const hasScoreSource = (app.provider_scores ?? []).length > 0 || !!app.bureau_report || app.financial_statements.length > 0
     || (!keenPaused && (app.is_public || !!app.keen_statements));

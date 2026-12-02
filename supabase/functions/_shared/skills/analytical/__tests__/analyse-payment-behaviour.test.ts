@@ -162,7 +162,7 @@ describe("analysePaymentBehaviour", () => {
     expect(result.on_time_rate).toBeLessThan(1); // overall is lower
   });
 
-  // Policy (founder, 2026-11-20): grace days and lateness as a share of the customer's terms.
+  // Policy: grace days and lateness as a share of the customer's terms.
   it("counts a payment within the 5 grace days as on time", () => {
     expect(analysePaymentBehaviour([tx("2025-06-01", 5, false)]).on_time_rate).toBe(1);
   });

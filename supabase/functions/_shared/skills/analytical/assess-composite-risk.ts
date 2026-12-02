@@ -22,7 +22,7 @@
  *     on_time_rate < payments.watch_on_time_below    −10pp (composite.on_time_watch_pts)
  *     on_time_rate < payments.at_risk_on_time_below  −5pp  (composite.on_time_at_risk_pts)
  *
- *   This is the one limit-use rule for proposals (founder 2026-11-23): calculateCreditLimitProposal
+ *   This is the one limit-use rule for proposals: calculateCreditLimitProposal
  *   receives adjusted_threshold and does not keep thresholds of its own.
  *
  *   recommend_action is true when:

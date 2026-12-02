@@ -52,11 +52,11 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const RUNNERS = ["admin", "credit_manager", "credit_analyst"] as const;
-// Approvers; how large a limit each may approve is set by the policy (policy.approvals, founder 2026-11-21).
+// Approvers; how large a limit each may approve is set by the policy (policy.approvals).
 const DISPOSERS = ["admin", "credit_manager", "credit_analyst"] as const;
 const REG_B_DAYS = 30;
 const DAY = 86_400_000;
-/** Every application's credit score in the public demo (founder, 2026-11-18). */
+/** Every application's credit score in the public demo. */
 const DEMO_APPLICATION_SCORE = 55;
 
 Deno.serve(async (req) => {

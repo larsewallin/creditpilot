@@ -20,7 +20,7 @@ export function CIAChat() {
   useEffect(() => {
     const cached = sessionStorage.getItem("cia_suggestions");
     if (cached) {
-      try { setSuggestions(JSON.parse(cached)); return; } catch {}
+      try { setSuggestions(JSON.parse(cached)); return; } catch { /* a bad cache entry is fetched again below */ }
     }
     supabase.functions
       .invoke("cia-agent", { body: { mode: "suggestions" } })

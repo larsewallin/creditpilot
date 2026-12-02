@@ -1,5 +1,5 @@
 /**
- * Approval authority: who may approve a credit limit of a given size (founder, 2026-11-21).
+ * Approval authority: who may approve a credit limit of a given size.
  *   A person's own amount (app_users.approval_limit_usd) if set, else their role's amount in
  *   policy.approvals; 0 = no ceiling. Sales and viewers never approve.
  * Pure: no database. Cutting a limit lowers risk and needs no authority; setting or raising one does.

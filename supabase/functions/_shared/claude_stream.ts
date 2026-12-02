@@ -3,7 +3,7 @@
  * tools), with Claude's own web search when asked for.
  *
  * - onText: each piece of answer text as it arrives.
- * - onStep: plain-language progress ("Searching the web: Boeing supply chain").
+ * - onStep: plain-language progress ("Searching the web: steel supply chain").
  * - onReset: text written before a web search ("I'll look that up…") is thrown away;
  *   the answer that counts starts after the search.
  * A text block that cites web pages ends with [W1] (numbered per page, first cited first),

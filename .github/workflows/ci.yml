@@ -29,6 +29,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: Lint (errors fail; warnings are shown)
+        run: npm run lint
       - name: Unit tests
         run: npm test
       - name: Golden onboarding harness (14/14)
@@ -97,7 +99,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # Each harness run spends real API money (founder, 2026-11-19): only a PR that can change
+      # Each harness run spends real API money: only a PR that can change
       # how the assistant answers runs it (the assistant, shared code, the CIA tests).
       - name: Does this PR touch the assistant?
         id: paths

@@ -6,7 +6,7 @@ const rules = POLICY_DEFAULTS.limit_review;
 const now = new Date("2026-11-21T12:00:00Z");
 const rejected = (daysAgo: number, cutTo: number) => ({ current_value: 1_000_000, proposed_value: cutTo, reviewed_at: new Date(now.getTime() - daysAgo * 86_400_000).toISOString() });
 
-describe("quiet after a rejected cut (founder, 2026-11-21: 30 days)", () => {
+describe("quiet after a rejected cut (30 days)", () => {
   it("stays quiet about the same cut within 30 days", () => {
     expect(quietAfterRejection([rejected(10, 800_000)], { current_value: 1_000_000, proposed_value: 800_000 }, rules, now)).toMatch(/quiet for 30 days/);
   });

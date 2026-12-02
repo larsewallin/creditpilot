@@ -108,7 +108,7 @@ cd creditpilot
 scripts/setup-local.sh
 ```
 
-It starts a local Supabase stack, applies the schema, loads the demo data and prints sign-in accounts. Then run `npx supabase@3.1.0 functions serve --env-file supabase/functions/.env.local` and `npm run dev`, open http://localhost:5173, sign in and press **Reset Demo** (Actions page) to build the 40-customer demo portfolio and run the agents on it.
+It starts a local Supabase stack, applies the schema and prints sign-in accounts. Then run `npx supabase@3.1.0 functions serve --env-file supabase/functions/.env.local` and `npm run dev`, open http://localhost:5173, sign in and press **Reset Demo** (Actions page) to build the 40-customer demo portfolio and run the agents on it.
 
 For a real install on your own Supabase project (your data, `DEMO_MODE=false`, agent schedules, score sources), follow **[docs/RUN_IT_YOURSELF.md](docs/RUN_IT_YOURSELF.md)**.
 

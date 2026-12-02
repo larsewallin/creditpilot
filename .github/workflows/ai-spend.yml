@@ -4,7 +4,7 @@ name: AI spend
 # Visitor answers are saved with their estimated cost (cia_answers.answer.usage.est_cost_usd); the
 # test runs are not saved, so they are counted from CI: only runs whose questions actually ran
 # (a harness run about $0.10: 9 demo answers on the small model, about 1 cent each; an eval run about $0.40). Fails, so GitHub emails the owner, when yesterday passed $5 or the month passed $40
-# (founder 2026-11-22: "if you think we are going to spend a lot of money let me know").
+# ("if you think we are going to spend a lot of money let me know").
 # The Anthropic Console's usage page is the exact figure; this is the early warning.
 
 on:

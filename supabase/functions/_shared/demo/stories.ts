@@ -1,5 +1,5 @@
 // The demo portfolio: one story per customer, every row built from it (plan: "CreditPilot demo
-// data rewrite", founder 2026-11-22). Nothing here is a calendar date: each story says "issued 40
+// data rewrite"). Nothing here is a calendar date: each story says "issued 40
 // days ago, net 45, paid 6 days late", and buildDemo(today) turns that into rows. Due date = issue
 // date + terms, payment date = due date + lateness, an invoice not yet paid by today is open, and
 // exposure is the open invoices — so payments, aging, exposure and limit use always agree.

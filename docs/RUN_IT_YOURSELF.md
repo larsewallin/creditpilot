@@ -12,14 +12,14 @@ cd creditpilot
 scripts/setup-local.sh
 ```
 
-This starts a local Supabase stack in Docker (database, sign-in, edge functions), applies every migration, loads the demo data (82 fictional customers with invoices, payments, news and filings) and creates three sign-in accounts, whose passwords it prints once. Then, in two terminal windows:
+This starts a local Supabase stack in Docker (database, sign-in, edge functions), applies every migration and creates three sign-in accounts, whose passwords it prints once. Then, in two terminal windows:
 
 ```bash
 npx supabase@3.1.0 functions serve --env-file supabase/functions/.env.local   # agents and CIA
 npm run dev                                                                    # web app
 ```
 
-Open http://localhost:5173, sign in, and press **Reset Demo** on the Actions page to run the agents on the sample data.
+Open http://localhost:5173, sign in, and press **Reset Demo** on the Actions page: it builds the demo portfolio (40 fictional customers with invoices, payments, news and filings) and runs the agents on it.
 
 Optional keys, read from your shell when you run the setup script:
 

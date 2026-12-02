@@ -5,7 +5,7 @@
 -- is more than 3 days old, so this schedule is part of the compliance control.
 --
 -- The jobs read two secrets from Supabase Vault at run time (set once per
--- project by the founder, never in a migration):
+-- project by an admin, never in a migration):
 --   project_url            e.g. https://<ref>.supabase.co
 --   sanctions_sync_secret  same value as the edge function secret SANCTIONS_SYNC_SECRET
 -- Until both exist the jobs fail harmlessly and nothing else is affected.

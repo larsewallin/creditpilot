@@ -1,5 +1,5 @@
 -- Rollback for 20261122000000_approval_authority.sql. Removes per-person approval amounts and
--- recorded recommendations: run only with the founder's go-ahead.
+-- recorded recommendations: run only with an admin's go-ahead.
 ALTER TABLE public.pending_actions DROP COLUMN IF EXISTS recommended_at;
 ALTER TABLE public.pending_actions DROP COLUMN IF EXISTS recommended_note;
 -- recommended_value is NOT dropped: it predates this migration (20261014010000, the CIA's

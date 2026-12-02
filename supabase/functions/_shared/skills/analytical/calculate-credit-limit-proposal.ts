@@ -7,8 +7,8 @@
  *   separate generic "minimum reduction" floor layered on top (removed 2026-10-01: it was
  *   redundant with the tiers' own values and, combined with a flat %, produced wildly
  *   different dollar impacts across account sizes).
- *   Whether limit use is high is decided once, by assess-composite-risk (founder 2026-11-23:
- *   one limit-use rule): the caller passes its adjusted_threshold as action_threshold_pct.
+ *   Whether limit use is high is decided once, by assess-composite-risk (one
+ *   limit-use rule): the caller passes its adjusted_threshold as action_threshold_pct.
  *   "Critical" limit use is the policy's critical alert level (utilization.critical_pct).
  *   Strategic accounts (a group) get more room through that group's own base threshold and
  *   smaller reduction tiers.
@@ -19,7 +19,7 @@
  *     > 40  → treat as safe
  *     null  → use utilization and payment behaviour only
  *
- *   Dollar cap (added 2026-10-01, see F4 in CreditPilot_Deferred_Backlog.md): the dollar
+ *   Dollar cap: the dollar
  *   amount of any single reduction is capped at MAX_REDUCTION_USD regardless of the
  *   severity-tier %. Rationale: a flat % reduction scales reduction dollars with account
  *   size, so the same 25% cut is a small adjustment on a $150K account but a multi-
@@ -89,7 +89,7 @@ export function calculateCreditLimitProposal(
     };
   }
 
-  // In bankruptcy (founder, 2026-11-21): hold the limit at $0, no new credit, whatever the
+  // In bankruptcy: hold the limit at $0, no new credit, whatever the
   // score or limit use. Not held to the policy's largest-cut limits: a hold is not a trim.
   if (input.pre_petition_usd != null) {
     const owed = Math.round(input.pre_petition_usd);
@@ -143,7 +143,7 @@ export function calculateCreditLimitProposal(
       ? `Over the limit (${use} in use) with ${why}.`
       : `${use} of the limit in use with ${why}; nothing is 90 days overdue yet, so this is an early-warning cut.`;
   } else if (inDistress) {
-    // Policy (founder, 2026-11-21): a High risk score always gets a proposal, whatever the
+    // Policy: a High risk score always gets a proposal, whatever the
     // limit use: the limit comes down to what is owed plus the policy's headroom.
     const target = Math.ceil((current_exposure * (1 + rules.high_risk_headroom_pct / 100)) / 5000) * 5000;
     if (target < current_limit) {
@@ -189,7 +189,7 @@ export function calculateCreditLimitProposal(
   }
 
   // A new limit below what is owed blocks new orders until the customer pays down: say so
-  // (founder 2026-11-23: keep the cut, state the consequence).
+  // (keep the cut, state the consequence).
   if (proposed_limit < current_exposure) {
     const usd = (x: number) => `$${Math.round(x).toLocaleString("en-US")}`;
     rationale += ` The new limit is below the ${usd(current_exposure)} owed: no new orders until the balance is under ${usd(proposed_limit)} (${usd(current_exposure - proposed_limit)} to collect first).`;

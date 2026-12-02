@@ -193,5 +193,5 @@
       }
     }
   ],
-  "_note": "Questions for the story portfolio (supabase/functions/_shared/demo/stories.ts). run.mjs picks this file when the live demo has the story customers, questions.json otherwise."
+  "_note": "Questions for the story portfolio (supabase/functions/_shared/demo/stories.ts)."
 }

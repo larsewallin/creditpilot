@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
     let approver: AuthedUser | null = null;
     if (!DEMO && action === "reset") return json({ error: "Not found" }, 404);
     // Demo: a signed-in persona decides by its role (a sales rep looks around); a visitor who
-    // is not signed in may still try it (founder 2026-11-17 / 2026-11-21).
+    // is not signed in may still try it.
     if (DEMO && (action === "approve" || action === "reject")) {
       const signedIn = await requireUser(req).catch(() => null);
       if (signedIn && !["admin", "credit_manager", "credit_analyst"].includes(signedIn.role)) {
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
     }
     if (!DEMO && (action === "approve" || action === "reject")) {
       // Production: a signed-in admin or credit manager, recorded under their name.
-      // Demo (by design, founder 2026-11-17): anyone may try approving or rejecting; the
+      // Demo (by design): anyone may try approving or rejecting; the
       // values always come from the stored proposal, and Reset Demo / the daily refresh
       // put everything back.
       try {
@@ -188,7 +188,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === "reset") {
-      // Rebuild the demo from the story table for today (founder 2026-11-22, the demo data rewrite):
+      // Rebuild the demo from the story table for today (the demo data rewrite):
       // every demo row deleted and written again, nothing rolled forward, so every page agrees and
       // the demo looks the same any day. The agents then run on it (below).
       const rebuilt = await rebuildDemo(supabase, new Date());

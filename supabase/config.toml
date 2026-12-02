@@ -1,7 +1,7 @@
 project_id = "yxqudytimmxufypothis"
 
-# The demo data is loaded by scripts/setup-local.sh (psql), not by `supabase start`: the
-# dump's pg_dump 18 \restrict lines are not SQL. A production install loads no demo data.
+# No seed data: the demo portfolio is built from supabase/functions/_shared/demo/stories.ts by
+# Reset Demo (demo-actions). A production install loads no demo data.
 [db.seed]
 enabled = false
 

@@ -1,4 +1,4 @@
-// The CIA answer's confidence, from its citations (founder 2026-11-24: no second model call).
+// The CIA answer's confidence, from its citations (no second model call).
 
 /** The answer's confidence from what its citations show, in code (no second model call). */
 export function gradeFromCitations(a: { cited: number; verified: number; web: number; computedList: boolean; noData: boolean; hasFigures: boolean }): { confidence: string; confidence_reason: string } {

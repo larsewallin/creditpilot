@@ -4,7 +4,7 @@ import { effectivePolicy } from "../policy.ts";
 
 const p = effectivePolicy();
 
-describe("approval authority (founder, 2026-11-21)", () => {
+describe("approval authority", () => {
   it("gives each role its amount: analyst $250k, manager $1M, admin no ceiling", () => {
     expect(authorityOf({ role: "credit_analyst" }, p)).toBe(250_000);
     expect(authorityOf({ role: "credit_manager" }, p)).toBe(1_000_000);

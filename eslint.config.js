@@ -21,6 +21,17 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      // Untyped JSON from the database and APIs is common here; flagged in the app, allowed in
+      // the edge functions, tests and scripts, where it is the norm.
+      "@typescript-eslint/no-explicit-any": "warn",
     },
+  },
+  {
+    files: ["supabase/functions/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
+  {
+    files: ["tailwind.config.ts"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
   },
 );

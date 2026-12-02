@@ -15,7 +15,7 @@ import { POLICY_DEFAULTS } from "../../supabase/functions/_shared/policy/default
 const TREND_WINDOW = POLICY_DEFAULTS.payment_trend.window_days;
 
 // Positive days_early_late = paid late, negative = paid early
-// (docs/DEMO_DATA_CONTRACT.md). Render accordingly.
+//. Render accordingly.
 function formatDaysLate(days: number | null): { text: string; className: string } {
   if (days === null || days === undefined) return { text: "—", className: "text-muted-foreground" };
   if (days > 0) return { text: `${days}d late`, className: "text-severity-critical" };

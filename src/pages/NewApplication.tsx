@@ -3,7 +3,7 @@
  * "Load sample" fills a ready-made applicant. Submitting runs the whole pipeline and opens
  * the prospect page; /new-customers/:id/edit opens a submitted application to complete or
  * correct it, and saving runs the checks again.
- * Credit score (founder, 2026-11-18): the credit provider's report, attached with the score it
+ * Credit score: the credit provider's report, attached with the score it
  * gives; Keen is paused. The public demo scores every application 55 (workflow over data).
  */
 import { useEffect, useState } from "react";

@@ -222,7 +222,7 @@ describe("assessCompositeRisk", () => {
   });
 });
 
-describe("on-time penalties follow the policy (founder 2026-11-23: one limit-use rule)", () => {
+describe("on-time penalties follow the policy (one limit-use rule)", () => {
   it("uses payments.watch_on_time_below and the composite points, not fixed numbers", () => {
     const base = { utilization_pct: 50, active_event_types: [], agents_flagging: [], on_time_rate: 0.6 };
     expect(assessCompositeRisk(base).adjusted_threshold).toBe(65); // 75 − 10 (below 70%)
