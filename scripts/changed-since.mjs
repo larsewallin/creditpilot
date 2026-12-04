@@ -24,7 +24,11 @@ if (!base) {
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 
 // name-status with renames: "R100\told\tnew", "A\tpath", "D\tpath", "M\tpath"
-const lines = git("diff", "--name-status", "-M", `${base}...${head}`).trim().split("\n").filter(Boolean);
+// After a history rewrite the last deployed commit is no longer an ancestor of HEAD; then compare
+// the two snapshots directly (what differs between them is exactly what still has to ship).
+let related = true;
+try { execFileSync("git", ["merge-base", "--is-ancestor", base, head]); } catch { related = false; }
+const lines = git("diff", "--name-status", "-M", related ? `${base}...${head}` : `${base}..${head}`).trim().split("\n").filter(Boolean);
 const changed = new Set();
 const added = [];
 const removed = [];
