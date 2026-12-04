@@ -40,7 +40,7 @@ jobs:
       PROD_REF: yxqudytimmxufypothis
       # Last commit whose backend was fully on production before this workflow
       # existed. Used only while the prod-* tags do not exist (the first run creates them).
-      BASELINE: 309fcca37e08d51a5fa2b463db892f4385e85b0a
+      BASELINE: f1662346dcf49986d8dba92b144966737e6dae6a
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
