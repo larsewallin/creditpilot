@@ -1,0 +1,35 @@
+project_id = "yxqudytimmxufypothis"
+
+# No seed data: the demo portfolio is built from supabase/functions/_shared/demo/stories.ts by
+# Reset Demo (demo-actions). A production install loads no demo data.
+[db.seed]
+enabled = false
+
+# No self sign-up: every account is created by an admin (scripts/create-demo-users.mjs or the dashboard).
+[auth]
+enable_signup = false
+
+[functions.ar-aging-agent]
+verify_jwt = false
+
+[functions.news-monitor-agent]
+verify_jwt = false
+
+[functions.sec-monitor-agent]
+verify_jwt = false
+
+# Called by the daily scheduler (pg_cron) with x-sync-secret, or by a signed-in admin; auth is checked in code.
+[functions.sanctions-sync]
+verify_jwt = false
+
+# Stand-in for the Keen scoring API; authenticated in code with KEEN_API_KEY.
+[functions.keen-mock]
+verify_jwt = false
+
+# Called every 15 minutes by pg_cron with x-scheduler-secret, or by a signed-in admin for a dry run; auth is checked in code.
+[functions.agent-scheduler]
+verify_jwt = false
+
+# The sign-in page's "Try it as" buttons: anyone may call it, only while DEMO_MODE=true; checked in code.
+[functions.demo-signin]
+verify_jwt = false
