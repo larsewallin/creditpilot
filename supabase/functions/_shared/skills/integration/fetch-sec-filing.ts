@@ -9,6 +9,7 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
+import { isAmendment, itemSignals, parseItems } from "../../sec_8k_items.ts";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -18,6 +19,9 @@ export interface SecFiling {
   filing_type: "10-K" | "10-Q" | "8-K" | "other";
   filing_date: string;        // ISO date
   accession_number: string;   // EDGAR unique ID e.g. "0001021162-24-000001"
+  form: string;               // EDGAR form as filed, e.g. "8-K/A"
+  items: string[];            // 8-K items reported, e.g. ["2.05", "9.01"]
+  is_amendment: boolean;      // an amended filing (8-K/A, 10-K/A, 10-Q/A)
   document_url: string;       // direct link to filing
   risk_signals: string[];     // detected risk keyword signals
   key_findings: string;       // brief summary of findings
@@ -96,6 +100,7 @@ export class EdgarProvider implements SecFilingProvider {
       const forms: string[]   = recent.form            ?? [];
       const dates: string[]   = recent.filingDate      ?? [];
       const accNos: string[]  = recent.accessionNumber ?? [];
+      const itemsList: string[] = recent.items ?? [];
 
       const cutoff = new Date(Date.now() - daysBack * 24 * 60 * 60 * 1000);
       const results: SecFiling[] = [];
@@ -149,7 +154,11 @@ export class EdgarProvider implements SecFilingProvider {
           filing_date: filingDate,
           accession_number: accessionNumber,
           document_url: documentUrl,
-          risk_signals: riskSignals,
+          form: forms[i],
+          items: parseItems(itemsList[i]),
+          is_amendment: isAmendment(forms[i]),
+          // The items the company itself reports, plus what the text scan finds.
+          risk_signals: [...new Set([...itemSignals(itemsList[i]), ...riskSignals])],
           key_findings: keyFindings,
           provider: "edgar",
         });
@@ -213,6 +222,9 @@ export async function fetchSeedSecFilings(input: {
       filing_type:      mapFilingType(row.filing_type) as SecFiling["filing_type"],
       filing_date:      row.filing_date, // written for today by the demo rebuild
       accession_number: row.accession_number,
+      form:             row.filing_type,
+      items:            [],
+      is_amendment:     isAmendment(row.filing_type),
       document_url:     row.document_url,
       risk_signals:     row.risk_signals ?? [],
       key_findings:     row.key_findings ?? "",

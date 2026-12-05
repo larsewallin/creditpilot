@@ -1173,14 +1173,14 @@ isOneToOne: false
                   ]
                 },"sec_filings": {
                   Row: {
-                    "accession_number": string | null,"agent_name": string | null,"cik": string | null,"created_at": string | null,"customer_id": string,"document_url": string | null,"filing_date": string,"filing_type": string,"id": string,"is_demo": boolean,"key_findings": string | null,"provider": string | null,"reviewed": boolean | null,"reviewed_at": string | null,"reviewed_by": string | null,"risk_signals": (string)[] | null,"url": string | null
+                    "accession_number": string | null,"agent_name": string | null,"cik": string | null,"created_at": string | null,"customer_id": string,"document_url": string | null,"filing_date": string,"filing_type": string,"form": string | null,"id": string,"is_demo": boolean,"items": (string)[] | null,"key_findings": string | null,"provider": string | null,"reviewed": boolean | null,"reviewed_at": string | null,"reviewed_by": string | null,"risk_signals": (string)[] | null,"url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accession_number"?: string | null,"agent_name"?: string | null,"cik"?: string | null,"created_at"?: string | null,"customer_id": string,"document_url"?: string | null,"filing_date": string,"filing_type": string,"id"?: string,"is_demo"?: boolean,"key_findings"?: string | null,"provider"?: string | null,"reviewed"?: boolean | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"risk_signals"?: (string)[] | null,"url"?: string | null
+                    "accession_number"?: string | null,"agent_name"?: string | null,"cik"?: string | null,"created_at"?: string | null,"customer_id": string,"document_url"?: string | null,"filing_date": string,"filing_type": string,"form": string | null,"id"?: string,"is_demo"?: boolean,"items"?: (string)[] | null,"key_findings"?: string | null,"provider"?: string | null,"reviewed"?: boolean | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"risk_signals"?: (string)[] | null,"url"?: string | null
                   }
                   Update: {
-                    "accession_number"?: string | null,"agent_name"?: string | null,"cik"?: string | null,"created_at"?: string | null,"customer_id"?: string,"document_url"?: string | null,"filing_date"?: string,"filing_type"?: string,"id"?: string,"is_demo"?: boolean,"key_findings"?: string | null,"provider"?: string | null,"reviewed"?: boolean | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"risk_signals"?: (string)[] | null,"url"?: string | null
+                    "accession_number"?: string | null,"agent_name"?: string | null,"cik"?: string | null,"created_at"?: string | null,"customer_id"?: string,"document_url"?: string | null,"filing_date"?: string,"filing_type"?: string,"form"?: string | null,"id"?: string,"is_demo"?: boolean,"items"?: (string)[] | null,"key_findings"?: string | null,"provider"?: string | null,"reviewed"?: boolean | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"risk_signals"?: (string)[] | null,"url"?: string | null
                   }
                   Relationships: [
                     {
