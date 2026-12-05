@@ -16,4 +16,8 @@ describe("weekChangeLines", () => {
     expect(l.join(" ")).toContain("Credit utilization at 123.9%");
     expect(l.join(" ")).not.toContain("Carrick Process Equipment Inc:");
   });
+  it("drops the company name from a news title and says when only some alerts are listed", () => {
+    const l = weekChangeLines({ ...base, alerts_7d: 4, alert_titles: ["Solenne Battery Technologies Inc auditor flags going-concern doubt", "x", "y"] }, "Solenne Battery Technologies Inc");
+    expect(l.at(-1)).toMatch(/^4 new high or critical alerts, including: Auditor flags going-concern doubt;/);
+  });
 });
