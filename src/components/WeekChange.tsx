@@ -15,9 +15,9 @@ export function useWeekChanges(customerIds: string[]) {
   });
 }
 
-export function WeekChange({ row }: { row: WeekChangeRow | undefined }) {
+export function WeekChange({ row, companyName }: { row: WeekChangeRow | undefined; companyName?: string }) {
   if (!row) return null;
-  const lines = weekChangeLines(row);
+  const lines = weekChangeLines(row, companyName);
   return (
     <div className="rounded-md bg-muted/50 px-3 py-2">
       <p className="font-medium text-foreground mb-1">What changed in the last 7 days</p>

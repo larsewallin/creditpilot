@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { AgentPill } from "@/components/AgentPill";
 import { NewCustomerActionCard } from "@/components/NewCustomerActionCard";
 import { WeekChange, useWeekChanges } from "@/components/WeekChange";
+import { PolicyVersionNote } from "@/components/PolicyVersionNote";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -271,7 +272,7 @@ export default function Actions() {
                   {action.rationale && (
                     <p className="text-muted-foreground italic">"{action.rationale}"</p>
                   )}
-                  <WeekChange row={weekChanges?.get(action.customer_id)} />
+                  <WeekChange row={weekChanges?.get(action.customer_id)} companyName={cust?.company_name} />
                   {action.recommended_by_user && action.escalated_value != null && (
                     <p className="rounded-md bg-amber-500/10 px-3 py-2 text-foreground">
                       <span className="font-medium">Recommended at {formatCurrency(action.escalated_value)}</span> by {action.recommended_by ?? "a colleague"}: above their approval authority, so it needs someone whose authority covers it.
@@ -281,6 +282,7 @@ export default function Actions() {
                   <p className="text-muted-foreground text-[10px]">
                     Created {format(new Date(action.created_at), "MMM d, HH:mm")}
                   </p>
+                  <PolicyVersionNote version={action.policy_version} />
 
                   {isApprovingThis ? (
                     <div className="space-y-2">
