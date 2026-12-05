@@ -118,7 +118,7 @@ For a real install on your own Supabase project (your data, `DEMO_MODE=false`, a
 
 CreditPilot is built to run on your own infrastructure: your Supabase project (or Postgres) holds every customer, invoice and event. Vercel only serves the compiled frontend.
 
-The only outside AI calls go to the Anthropic API:
+By default, the only outside AI calls go to the Anthropic API. **To keep everything in your network, run your own model instead** (Ollama, vLLM or any OpenAI-compatible server): set `LLM_PROVIDER`, `LLM_BASE_URL` and `LLM_MODEL`, see [Use your own model](docs/RUN_IT_YOURSELF.md#c-use-your-own-model). With Anthropic, this is what is sent:
 
 | Feature | What is sent |
 |---|---|
@@ -126,7 +126,7 @@ The only outside AI calls go to the Anthropic API:
 | CIA web research | Search queries the model writes (they can include a customer's name), run by Anthropic's web search tool. Switch off with `CIA_WEB_SEARCH=off` (off by default in demo mode). |
 | News monitor | Public headlines and summaries, for classification. |
 
-Anthropic does not train on API data by default ([privacy policy](https://www.anthropic.com/privacy)). The model calls sit in a few files (`supabase/functions/cia-agent`, `_shared/claude_stream.ts`, the generative skills), so a local model can replace them.
+Anthropic does not train on API data by default ([privacy policy](https://www.anthropic.com/privacy)). Every model call goes through one module, [`_shared/llm.ts`](supabase/functions/_shared/llm.ts).
 
 Security: every table has row-level security with restrictive policies; signed-out visitors can read only when an instance is explicitly a public demo; writes go through edge functions that check the caller's role; `tests/security/check-public-access.sh` runs in CI against a fresh install.
 
@@ -139,7 +139,7 @@ Security: every table has row-level security with restrictive policies; signed-o
 | Frontend | React 18, Vite, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query |
 | Backend | Supabase Edge Functions (Deno, TypeScript) |
 | Database | Supabase Postgres |
-| AI | Anthropic Claude (Haiku in the demo, Sonnet for production answers), with web search |
+| AI | Anthropic Claude (Haiku in the demo, Sonnet for production answers), with web search; or your own model through any OpenAI-compatible server |
 | Hosting | Vercel (frontend), Supabase (database and functions) |
 
 ```

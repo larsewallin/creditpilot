@@ -26,6 +26,7 @@
  *             production. Controlled by DEMO_MODE=true Supabase secret.
  */
 
+import { llmAvailable } from "../_shared/llm.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
 import { composeTeamsAlert } from "../_shared/skills/generative/compose-teams-alert.ts";
 import { classifyNews } from "../_shared/skills/generative/classify-news.ts";
@@ -216,6 +217,7 @@ Deno.serve(async (req) => {
           // with no AI call (2026-11-24: the 04:00 rebuild ran while the API credit was used up, the
           // AI classification failed, the keyword fallback scored 0.6 < 0.7 and the demo had no news).
           anthropic_api_key: DEMO_MODE ? undefined : anthropicKey,
+          use_model: !DEMO_MODE && llmAvailable(),
           confidence_threshold: CONFIDENCE_THRESHOLD,
         });
         if (DEMO_MODE && classification.classified_by !== "claude") {

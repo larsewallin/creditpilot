@@ -45,6 +45,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.27.0";
+import { completeOpenAI, llmConfig, webSearchAvailable } from "../_shared/llm.ts";
 import { assessCompositeRisk } from "../_shared/skills/analytical/assess-composite-risk.ts";
 import { calculateCreditLimitProposal } from "../_shared/skills/analytical/calculate-credit-limit-proposal.ts";
 import { detectRatingChange } from "../_shared/skills/analytical/detect-rating-change.ts";
@@ -244,6 +245,17 @@ function buildUserPrompt(
   }
 
   return parts.join("\n");
+}
+
+/**
+ * The model client: Claude through the Anthropic SDK, or a model the company runs itself
+ * (LLM_PROVIDER=openai-compatible, _shared/llm.ts), answered in the same shape.
+ */
+type LlmClient = { messages: { create: (p: any) => Promise<Anthropic.Message> } };
+function llmClient(): LlmClient {
+  const cfg = llmConfig();
+  if (cfg.provider === "anthropic") return new Anthropic({ apiKey: cfg.apiKey });
+  return { messages: { create: async (p: any) => (await completeOpenAI(p, cfg)) as unknown as Anthropic.Message } };
 }
 
 function extractText(message: Anthropic.Message): string {
@@ -451,7 +463,7 @@ function validateExtraction(parsed: any): QuestionExtraction {
 // and SECTOR_KEYWORDS matching with a single language-agnostic pass. Always
 // resolves (never throws) — falls back to the exact prior regex behavior on any
 // failure, so a bad extraction degrades gracefully rather than failing the question.
-async function extractQuestionEntities(anthropic: Anthropic, question: string): Promise<QuestionExtraction> {
+async function extractQuestionEntities(anthropic: LlmClient, question: string): Promise<QuestionExtraction> {
   try {
     const message = await anthropic.messages.create({
       model: "claude-haiku-4-5",
@@ -1106,6 +1118,7 @@ const PRICE: Record<string, { in: number; out: number }> = {
   "claude-sonnet-5": { in: 3, out: 15 },
 };
 function estimateCost(model: string, u: { input_tokens: number; output_tokens: number; web_searches: number }): number {
+  if (llmConfig().provider !== "anthropic") return 0; // a model the company runs itself: no per-answer bill
   const p = PRICE[model] ?? PRICE["claude-sonnet-5"];
   return Math.round(((u.input_tokens * p.in + u.output_tokens * p.out) / 1e6 + u.web_searches * 0.01) * 10000) / 10000;
 }
@@ -1275,7 +1288,7 @@ serve(async (req: Request) => {
       `[${String(e.severity).toUpperCase()}] ${e.event_type} — ${e.title} (${e.source_agent}) — ${e.customers?.company_name ?? "Portfolio"}`
     ).join("\n");
 
-    const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY")! });
+    const anthropic = llmClient();
 
     try {
       const message = await anthropic.messages.create({
@@ -1391,7 +1404,7 @@ serve(async (req: Request) => {
     const runQuestion = async (): Promise<Response> => {
     try {
 
-    const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY")! });
+    const anthropic = llmClient();
 
     step("Understanding the question");
     // Extract table routing, company mentions, and sector via a dedicated LLM call
@@ -2004,7 +2017,7 @@ serve(async (req: Request) => {
     // own customers; the web adds outside context, cited to its pages. CIA_WEB_SEARCH=off stops it.
     // Off by default in the public demo (cost, and its companies are fictional);
     // CIA_WEB_SEARCH=on turns it back on there.
-    const useWeb = (Deno.env.get("CIA_WEB_SEARCH") ?? (DEMO_MODE ? "off" : "on")) !== "off" && (
+    const useWeb = webSearchAvailable() && (Deno.env.get("CIA_WEB_SEARCH") ?? (DEMO_MODE ? "off" : "on")) !== "off" && (
       companyMentions.length > 0 || !!sector ||
       /\b(news|latest|recent(ly)?|why|market|industry|sector|economy|economic|tariffs?|outlook|happening|today|this (week|month)|going on|headwinds?|rates?|recession|bankrupt\w*|lawsuit|strike|layoffs?)\b/i.test(question));
     // A list answer with its citation tags runs long: at 600 tokens one was cut off mid-list
@@ -2573,7 +2586,7 @@ Schema: {"confidence":"High|Medium|Low","confidence_reason":"one plain sentence 
       }
     }
 
-    const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY")! });
+    const anthropic = llmClient();
     const systemPrompt = buildSystemPrompt(customers ?? []);
     const userPrompt = buildUserPrompt(events as CreditEvent[], customers ?? [], question);
 

@@ -10,6 +10,8 @@
  * @usedBy ar-aging-agent
  */
 
+import { complete } from "../../llm.ts";
+
 export interface DunningLetterInput {
   company_name: string;
   ticker?: string;
@@ -27,6 +29,8 @@ export interface DunningLetterInput {
   payment_health?: "healthy" | "watch" | "at_risk" | "unknown";
   dunning_stage?: 1 | 2 | 3 | 4 | 5 | 6; // 1 = friendly reminder, 6 = collections handoff
   anthropic_api_key?: string;
+  /** Use the configured model even without an Anthropic key (a model the company runs itself). */
+  use_model?: boolean;
 }
 
 export interface DunningLetterResult {
@@ -51,27 +55,11 @@ export async function composeDunningLetter(
     (input.days_31_60 ?? 0) + (input.days_61_90 ?? 0) + (input.days_over_90 ?? 0);
   const stage = input.dunning_stage ?? 1;
 
-  if (input.anthropic_api_key) {
+  if (input.use_model ?? !!input.anthropic_api_key) {
     try {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": input.anthropic_api_key,
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "claude-haiku-4-5-20251001",
-          max_tokens: 800,
-          messages: [
-            { role: "user", content: buildPrompt(input, totalOverdue, stage) },
-          ],
-        }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        const text: string = data.content?.[0]?.text ?? "";
+      const r = await complete({ model: "claude-haiku-4-5-20251001", max_tokens: 800, messages: [{ role: "user", content: buildPrompt(input, totalOverdue, stage) }] }, input.anthropic_api_key);
+      {
+        const text: string = r.content[0]?.text ?? "";
 
         const subjectMatch = text.match(/Subject:\s*(.+)/i);
         const bodyStart = text.indexOf("\n\n");
