@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { AgentPill } from "@/components/AgentPill";
 import { NewCustomerActionCard } from "@/components/NewCustomerActionCard";
+import { WeekChange, useWeekChanges } from "@/components/WeekChange";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -62,6 +63,8 @@ export default function Actions() {
     },
     refetchInterval: 30000,
   });
+
+  const { data: weekChanges } = useWeekChanges((pendingActions ?? []).filter((a: any) => a.action_type !== "NEW_CREDIT_LIMIT").map((a: any) => a.customer_id));
 
   // ── Completed Actions ────────────────────────────────────────────────────────
   const { data: completedActions } = useQuery({
@@ -268,6 +271,7 @@ export default function Actions() {
                   {action.rationale && (
                     <p className="text-muted-foreground italic">"{action.rationale}"</p>
                   )}
+                  <WeekChange row={weekChanges?.get(action.customer_id)} />
                   {action.recommended_by_user && action.escalated_value != null && (
                     <p className="rounded-md bg-amber-500/10 px-3 py-2 text-foreground">
                       <span className="font-medium">Recommended at {formatCurrency(action.escalated_value)}</span> by {action.recommended_by ?? "a colleague"}: above their approval authority, so it needs someone whose authority covers it.
