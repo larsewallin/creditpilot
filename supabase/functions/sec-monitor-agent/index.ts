@@ -35,6 +35,7 @@
  *   last_checked_at ascending so coverage rotates fairly under the live cap.
  */
 import { secSignalLabel } from "../_shared/sec_signal_labels.ts";
+import { newInAmendment, secSeverity } from "../_shared/sec_8k_items.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
 import { fetchSecFilings, fetchSeedSecFilings } from "../_shared/skills/integration/fetch-sec-filing.ts";
 import { deliverMessage, LogProvider } from "../_shared/skills/integration/deliver-message.ts";
@@ -192,6 +193,8 @@ Deno.serve(async (req) => {
             key_findings:     filing.key_findings,
             risk_signals:     filing.risk_signals,
             accession_number: filing.accession_number,
+            form:             filing.form,
+            items:            filing.items,
             document_url:     filing.document_url,
             cik:              filing.cik,
             provider:         filing.provider,
@@ -206,6 +209,20 @@ Deno.serve(async (req) => {
 
           if (filing.risk_signals.length === 0) continue;
 
+          // An amendment (8-K/A) usually corrects a filing already alerted on: only signals no
+          // earlier filing of this customer raised make a new event, so one event never fires twice.
+          if (filing.is_amendment) {
+            const { data: earlier } = await supabase.from("sec_filings").select("risk_signals")
+              .eq("customer_id", customerId).neq("accession_number", filing.accession_number)
+              .gte("filing_date", new Date(Date.parse(filing.filing_date) - 180 * 86_400_000).toISOString().slice(0, 10));
+            const fresh = newInAmendment(filing.risk_signals, (earlier ?? []).map((e: any) => e.risk_signals ?? []));
+            if (fresh.length === 0) {
+              console.log(`[sec-monitor-agent] ${companyName} ${filing.form} ${filing.accession_number}: repeats an earlier filing, no new event`);
+              continue;
+            }
+            filing.risk_signals = fresh;
+          }
+
           // New alert filing
           hasNewAlerts = true;
           conditionsFound++;
@@ -218,12 +235,9 @@ Deno.serve(async (req) => {
           const isGoingConcern = filing.risk_signals.includes("going_concern_warning") ||
             filing.risk_signals.includes("cash_runway_<3_quarters");
 
-          const severity = isGoingConcern ? "critical" as const
-            : (
-              filing.risk_signals.includes("covenant_waiver") ||
-              filing.risk_signals.includes("CEO_departure")
-            ) ? "high" as const
-            : "medium" as const;
+          // Bankruptcy, an accelerated debt and non-reliance are critical; layoffs, an impairment,
+          // an auditor change, a covenant waiver or the CEO leaving are high (_shared/sec_8k_items.ts).
+          const severity = secSeverity(filing.risk_signals);
 
           const severityScore = severity === "critical" ? 92 : severity === "high" ? 75 : 52;
 
@@ -257,14 +271,28 @@ Deno.serve(async (req) => {
               is_demo: DEMO_MODE,
             });
           } else {
-            const concernCategory = filing.risk_signals.includes("covenant_waiver") ? "covenant_waiver"
+            const ITEM_TITLE: Record<string, string> = {
+              bankruptcy_filing: "Bankruptcy or receivership reported",
+              debt_acceleration: "Debt obligation accelerated",
+              non_reliance_restatement: "Earlier financials no longer to be relied on",
+              exit_costs_layoffs: "Exit costs or layoffs reported",
+              material_impairment: "Material impairment reported",
+              auditor_change: "Auditor change reported",
+            };
+            const itemSignal = ["bankruptcy_filing", "debt_acceleration", "non_reliance_restatement", "exit_costs_layoffs", "material_impairment", "auditor_change"]
+              .find((x) => filing.risk_signals.includes(x));
+            const concernCategory = itemSignal ? itemSignal
+              : filing.risk_signals.includes("covenant_waiver") ? "covenant_waiver"
               : filing.risk_signals.includes("CEO_departure") ? "ceo_departure"
               : "other";
-            const title = concernCategory === "covenant_waiver"
-              ? `${companyName}: Covenant waiver disclosed in ${filing.filing_type} filing`
+            const form = filing.form || filing.filing_type;
+            const title = itemSignal
+              ? `${companyName}: ${ITEM_TITLE[itemSignal]} in ${form} filing`
+              : concernCategory === "covenant_waiver"
+              ? `${companyName}: Covenant waiver disclosed in ${form} filing`
               : concernCategory === "ceo_departure"
-              ? `${companyName}: CEO departure disclosed in ${filing.filing_type} filing`
-              : `${companyName}: Notable item flagged in ${filing.filing_type} filing`;
+              ? `${companyName}: CEO departure disclosed in ${form} filing`
+              : `${companyName}: Notable item flagged in ${form} filing`;
             const summaryText = `${title}. Warning signs: ${filing.risk_signals.map(secSignalLabel).join(", ")}.`;
             await publishEvent({
               event_type:   "SEC_OTHER",
