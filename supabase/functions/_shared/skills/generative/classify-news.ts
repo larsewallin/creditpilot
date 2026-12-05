@@ -5,7 +5,7 @@
  *   Returns severity, a standardised category, sentiment score, confidence, and reasoning.
  *
  *   Classification flow:
- *     1. If anthropic_api_key provided → call Claude Haiku with strict JSON schema prompt.
+ *     1. If anthropic_api_key or use_model → call the configured model (_shared/llm.ts) with a strict JSON prompt.
  *     2. Validate all fields against allowed enums. If invalid → classified_by = 'fallback'.
  *     3. If no API key or any failure → keyword classifier, classified_by = 'keyword'.
  *
@@ -33,6 +33,8 @@ export type NewsCategory =
   | "operational"
   | "other";
 
+import { complete } from "../../llm.ts";
+
 export type ClassifiedBy = "claude" | "keyword" | "fallback";
 
 export interface ClassifyNewsInput {
@@ -41,6 +43,8 @@ export interface ClassifyNewsInput {
   source?: string;
   company_name: string;
   anthropic_api_key?: string;
+  /** Use the configured model even without an Anthropic key (a model the company runs itself). */
+  use_model?: boolean;
   /** Informational only — classifyNews always returns a result regardless of confidence. */
   confidence_threshold?: number;
 }
@@ -98,7 +102,9 @@ Do not include any text outside the JSON object.`;
 export async function classifyNews(
   input: ClassifyNewsInput
 ): Promise<ClassifyNewsResult> {
-  if (!input.anthropic_api_key) {
+  // The model classifies when the caller asks for it (an Anthropic key, or use_model with a model
+  // the company runs itself: _shared/llm.ts); otherwise keywords do.
+  if (!(input.use_model ?? !!input.anthropic_api_key)) {
     return keywordClassify(input.headline, input.summary, "keyword");
   }
 
@@ -112,27 +118,13 @@ export async function classifyNews(
       .filter(Boolean)
       .join("\n");
 
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "x-api-key": input.anthropic_api_key,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "claude-haiku-4-5-20251001",
-        max_tokens: 200,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content: userContent }],
-      }),
-    });
-
-    if (!response.ok) {
+    let rawText = "";
+    try {
+      const r = await complete({ model: "claude-haiku-4-5-20251001", max_tokens: 200, system: SYSTEM_PROMPT, messages: [{ role: "user", content: userContent }] }, input.anthropic_api_key);
+      rawText = r.content[0]?.text ?? "";
+    } catch {
       return fallbackClassify(input.headline, input.summary);
     }
-
-    const data = await response.json();
-    const rawText: string = data.content?.[0]?.text ?? "";
 
     // Strip any accidental code fences
     const cleaned = rawText

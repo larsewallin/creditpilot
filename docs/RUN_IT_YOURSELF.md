@@ -25,7 +25,7 @@ Optional keys, read from your shell when you run the setup script:
 
 | Variable | What it adds |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | CIA answers questions; AI tagging in the agents |
+| `ANTHROPIC_API_KEY` | CIA answers questions; AI tagging in the agents (or use your own model, see [section C](#c-use-your-own-model)) |
 | `TAVILY_API_KEY` | Live news search for the News agent (production) |
 | `KEEN_API_KEY` | Keen scores at onboarding (ask the Keen team for a key); without it, onboarding uses your other score sources |
 
@@ -49,7 +49,7 @@ The same setup runs from scratch in CI on every change to the schema, the seed o
    | Secret | Value |
    | --- | --- |
    | `DEMO_MODE` | `false` |
-   | `ANTHROPIC_API_KEY` | your Anthropic key |
+   | `ANTHROPIC_API_KEY` | your Anthropic key, or the `LLM_*` settings for your own model ([section C](#c-use-your-own-model)) |
    | `SCHEDULER_SECRET` | a long random value (`openssl rand -hex 32`) |
    | `TAVILY_API_KEY`, `KEEN_API_KEY` + `KEEN_API_URL`, `COMPANIES_HOUSE_API_KEY` | optional |
 
@@ -66,3 +66,31 @@ The same setup runs from scratch in CI on every change to the schema, the seed o
 10. **Choose when the agents run:** Settings › Agent schedules (defaults: news every 6 hours, SEC every 12, the rest daily, then the Risk agent and CIA's proposed actions). Settings › Credit score source puts Keen or your provider (D&B, Creditsafe, Coface, Allianz Trade, Experian…) first. "What would run now?" in Settings shows what the scheduler will start.
 
 What changes with `DEMO_MODE=false`: the agents read live sources instead of the seed tables, the scheduler starts them on your schedules, customers are re-scored from Keen (monthly or after a new 10-K) when Keen is your first score source, and nothing ever self-resets.
+
+## C. Use your own model
+
+By default the CIA and the AI tagging call Claude through the Anthropic API, and the README's ["Your data"](../README.md#your-data) section lists what is sent. To keep everything inside your network, point CreditPilot at a model you run yourself. Any server that speaks the OpenAI Chat Completions API works: [Ollama](https://ollama.com), [vLLM](https://docs.vllm.ai), LM Studio, llama.cpp's server, or a gateway such as LiteLLM.
+
+| Setting | Value |
+| --- | --- |
+| `LLM_PROVIDER` | `openai-compatible` |
+| `LLM_BASE_URL` | your server's address, ending in `/v1`, e.g. `http://my-gpu-box:11434/v1` (Ollama) or `http://my-vllm:8000/v1` |
+| `LLM_MODEL` | the model that writes answers, e.g. `qwen2.5:14b`, `llama3.1:8b`, `gpt-oss:20b` |
+| `LLM_SMALL_MODEL` | optional: a smaller model for the quick calls (picking the data a question needs, suggesting follow-ups, tagging news); defaults to `LLM_MODEL` |
+| `LLM_API_KEY` | optional, if your server asks for a key |
+
+Set them as function secrets (production) or in your shell before `scripts/setup-local.sh` (on your computer). For the local stack, the functions run in Docker, so an Ollama on the same Mac is `http://host.docker.internal:11434/v1`.
+
+Example with Ollama on your computer:
+
+```bash
+ollama pull qwen2.5:14b
+LLM_PROVIDER=openai-compatible LLM_BASE_URL=http://host.docker.internal:11434/v1 LLM_MODEL=qwen2.5:14b scripts/setup-local.sh
+```
+
+What changes with your own model:
+- **Nothing leaves your network.** No call goes to Anthropic, and the CIA shows no cost per answer.
+- **No web research.** It uses Claude's own search tool, so it is off with any other model.
+- **Answers depend on the model.** All totals, rankings and lists are computed in code, so the model only has to explain finished numbers and cite them. Larger models (14B and up) follow the citation rules more reliably than small ones. Run the CIA eval (`tests/cia/eval.mjs`) against your install to see how yours does.
+
+All model calls go through one module, [`supabase/functions/_shared/llm.ts`](../supabase/functions/_shared/llm.ts).

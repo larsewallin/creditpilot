@@ -11,6 +11,8 @@
  * If the account cannot use web search, the call is made again without it.
  */
 
+import { llmConfig, streamOpenAI } from "./llm.ts";
+
 export interface WebSource { url: string; title: string; cited_text: string }
 export interface Usage { input_tokens: number; output_tokens: number; web_searches: number }
 export interface StreamResult { text: string; stop_reason: string | null; web: WebSource[]; searches: string[]; usage: Usage }
@@ -28,6 +30,9 @@ export async function streamClaude(
   h: StreamHandlers = {},
   fetchFn: typeof fetch = fetch,
 ): Promise<StreamResult> {
+  // A model the company runs itself (LLM_PROVIDER=openai-compatible): same answer, no web search.
+  const cfg = llmConfig();
+  if (cfg.provider !== "anthropic") return streamOpenAI({ model: body.model, max_tokens: body.max_tokens, system: body.system, messages: body.messages }, h, cfg, fetchFn);
   const res = await fetchFn("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },

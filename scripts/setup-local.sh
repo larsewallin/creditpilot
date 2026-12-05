@@ -9,7 +9,8 @@ set -euo pipefail
 # Needs Docker (running) and Node.js 18+. Everything runs locally: a Supabase stack in
 # Docker (database, auth, edge functions) and the web app on http://localhost:5173.
 # Nothing is sent to any hosted CreditPilot project. Optional keys are read from your
-# shell if set: ANTHROPIC_API_KEY (CIA answers, AI tagging), TAVILY_API_KEY (live news),
+# shell if set: ANTHROPIC_API_KEY (CIA answers, AI tagging), or LLM_PROVIDER=openai-compatible with
+# LLM_BASE_URL / LLM_MODEL for a model you run yourself (docs/RUN_IT_YOURSELF.md), TAVILY_API_KEY (live news),
 # KEEN_API_KEY (Keen scores; without it onboarding uses your other score sources).
 # Company Lookup and Trade Credit Monitor use their free hosted copies unless
 # COMPANY_LOOKUP_URL / TCM_API_URL point somewhere else.
@@ -67,6 +68,7 @@ umask 077
   echo "CIA_INTERNAL_TEST_SECRET=local-$(openssl rand -hex 8)"
   echo "SCHEDULER_SECRET=local-$(openssl rand -hex 16)"
   [ -n "${ANTHROPIC_API_KEY:-}" ] && echo "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY"
+  for v in LLM_PROVIDER LLM_BASE_URL LLM_MODEL LLM_SMALL_MODEL LLM_API_KEY; do [ -n "${!v:-}" ] && echo "$v=${!v}"; done
   [ -n "${TAVILY_API_KEY:-}" ] && echo "TAVILY_API_KEY=$TAVILY_API_KEY"
   [ -n "${KEEN_API_KEY:-}" ] && { echo "KEEN_API_KEY=$KEEN_API_KEY"; echo "KEEN_API_URL=${KEEN_API_URL:-https://keencredit.co/api}"; }
   [ -n "${COMPANY_LOOKUP_URL:-}" ] && echo "COMPANY_LOOKUP_URL=$COMPANY_LOOKUP_URL"
@@ -74,7 +76,7 @@ umask 077
 } > "$FN_ENV"
 umask 022
 echo "   .env.local (web app) and $FN_ENV (functions) written."
-[ -z "${ANTHROPIC_API_KEY:-}" ] && echo "   No ANTHROPIC_API_KEY: CIA's questions need one; everything else works."
+[ -z "${ANTHROPIC_API_KEY:-}" ] && [ -z "${LLM_MODEL:-}" ] && echo "   No ANTHROPIC_API_KEY or LLM_MODEL: CIA's questions need a model; everything else works."
 
 say "5/5 Creating sign-in accounts…"
 if [ "$MODE" = "demo" ]; then

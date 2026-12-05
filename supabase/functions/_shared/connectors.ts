@@ -96,6 +96,7 @@ export const CONNECTORS: Connector[] = [
   { key: "slack", category: "alerts", name: "Slack", feeds: "The same alerts in a Slack channel", settings: ["SLACK_WEBHOOK_URL"], kind: "key", optional: true },
 
   { key: "anthropic", category: "ai", name: "Anthropic Claude", feeds: "Questions about the portfolio, the daily briefing, news classification", settings: ["ANTHROPIC_API_KEY"], kind: "key" },
+  { key: "own_model", category: "ai", name: "Your own model (Ollama, vLLM or any OpenAI-compatible server)", feeds: "The same, with nothing sent outside your network (no web research); instead of Anthropic", settings: ["LLM_PROVIDER", "LLM_BASE_URL", "LLM_MODEL"], kind: "key", optional: true },
 ];
 
 export interface ConnectorView extends Connector { status: ConnectorStatus; missing: string[] }
