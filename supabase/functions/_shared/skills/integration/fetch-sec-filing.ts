@@ -9,7 +9,7 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
-import { isAmendment, itemSignals, parseItems } from "../../sec_8k_items.ts";
+import { formSignals, isAmendment, itemSignals, mergeSignals, parseItems } from "../../sec_8k_items.ts";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -22,6 +22,7 @@ export interface SecFiling {
   form: string;               // EDGAR form as filed, e.g. "8-K/A"
   items: string[];            // 8-K items reported, e.g. ["2.05", "9.01"]
   is_amendment: boolean;      // an amended filing (8-K/A, 10-K/A, 10-Q/A)
+  event_date: string | null;  // date of the earliest event on the cover page (EDGAR reportDate); an amendment keeps it
   document_url: string;       // direct link to filing
   risk_signals: string[];     // detected risk keyword signals
   key_findings: string;       // brief summary of findings
@@ -35,30 +36,30 @@ export interface SecFilingProvider {
 
 // ─── Risk keyword detection ───────────────────────────────────────────────────
 
-const RISK_KEYWORDS: Record<string, string> = {
-  "going concern":        "going_concern_warning",
-  "substantial doubt":    "going_concern_warning",
-  "covenant waiver":      "covenant_waiver",
-  "waiver of covenant":   "covenant_waiver",
-  "covenant breach":      "covenant_waiver",
-  "chief executive officer resigned": "CEO_departure",
-  "ceo resigned":         "CEO_departure",
-  "ceo departure":        "CEO_departure",
-  "cash runway":          "cash_runway_<3_quarters",
-  "material weakness":    "material_weakness",
-  "restatement":          "restatement",
-  "sec investigation":    "sec_investigation",
-  "pension underfunding": "pension_underfunding",
-  "strategic review":     "strategic_review",
-  "revenue miss":         "revenue_miss",
-};
+// Phrases, not single words: annual reports are full of boilerplate that names a risk without
+// reporting it ("prepared on a going concern basis", "no material weakness", "sufficient cash
+// runway"). Each pattern needs the words that make it a finding. The 8-K item numbers
+// (_shared/sec_8k_items.ts) are the stronger signal where an 8-K has them.
+const RISK_PATTERNS: [RegExp, string][] = [
+  // Only the auditor's or management's doubt, not "prepared on a going concern basis".
+  [/substantial doubt[^.]{0,200}going concern|going concern[^.]{0,200}substantial doubt/, "going_concern_warning"],
+  [/covenant waiver|waiver of (?:the |certain |its |our )?(?:financial |debt )?covenants?|(?:obtained|received|entered into) (?:a |an )?(?:waiver|amendment)[^.]{0,80}covenants?|not in compliance with (?:the |its |our |certain )?(?:financial )?covenants?|(?:breached|violated) (?:the |its |our |certain )?(?:financial )?covenants?/, "covenant_waiver"],
+  [/(?:chief executive officer|\bceo\b)[^.]{0,80}(?:resign|step(?:ped|s)? down|depart|retire|terminat|left the company)/, "CEO_departure"],
+  // A short runway stated as such, not "sufficient cash runway for the next twelve months".
+  [/(?:cash runway|cash (?:and cash equivalents )?(?:will be|is) sufficient)[^.]{0,80}(?:less than|fewer than|under|only|into)\s+(?:the next\s+)?(?:one|two|three|six|nine|1|2|3|6|9)\s+(?:months|quarters)/, "cash_runway_<3_quarters"],
+  // A weakness found, not "no material weakness" or "we may identify material weaknesses".
+  [/(?:identified|concluded that there (?:was|were|is)|there (?:was|were|is)|existence of)\s+(?:a |two |three )?material weakness|(?<!\bno |\bany )material weakness(?:es)?\s+(?:was |were |has been |have been )?identified/, "material_weakness"],
+  [/restate(?:d|ment of)[^.]{0,80}(?:previously issued|prior[- ]period|financial statements)/, "restatement"],
+  [/(?:subpoena|wells notice|formal order of investigation|(?:sec|securities and exchange commission)[^.]{0,40}(?:is investigating|opened an investigation|commenced an investigation))/, "sec_investigation"],
+  [/pension (?:plans? (?:are|is|was|were) )?underfunded|pension underfunding/, "pension_underfunding"],
+  [/(?:review|explore|exploring|evaluate|evaluating)[^.]{0,40}strategic alternatives|strategic review/, "strategic_review"],
+  [/revenue miss/, "revenue_miss"],
+];
 
 export function detectRiskSignals(text: string): string[] {
   const lower = text.toLowerCase();
   const found = new Set<string>();
-  for (const [keyword, signal] of Object.entries(RISK_KEYWORDS)) {
-    if (lower.includes(keyword)) found.add(signal);
-  }
+  for (const [re, signal] of RISK_PATTERNS) if (re.test(lower)) found.add(signal);
   return [...found];
 }
 
@@ -69,6 +70,8 @@ function stripHtml(html: string): string {
 }
 
 function mapFilingType(form: string): "10-K" | "10-Q" | "8-K" | "other" {
+  // A late-filing notice (NT 10-K / NT 10-Q) counts as the report it is late for.
+  form = form.replace(/^NT\s*/i, "");
   if (form.startsWith("10-K")) return "10-K";
   if (form.startsWith("10-Q")) return "10-Q";
   if (form.startsWith("8-K"))  return "8-K";
@@ -101,6 +104,7 @@ export class EdgarProvider implements SecFilingProvider {
       const dates: string[]   = recent.filingDate      ?? [];
       const accNos: string[]  = recent.accessionNumber ?? [];
       const itemsList: string[] = recent.items ?? [];
+      const reportDates: string[] = recent.reportDate ?? [];
 
       const cutoff = new Date(Date.now() - daysBack * 24 * 60 * 60 * 1000);
       const results: SecFiling[] = [];
@@ -157,8 +161,9 @@ export class EdgarProvider implements SecFilingProvider {
           form: forms[i],
           items: parseItems(itemsList[i]),
           is_amendment: isAmendment(forms[i]),
-          // The items the company itself reports, plus what the text scan finds.
-          risk_signals: [...new Set([...itemSignals(itemsList[i]), ...riskSignals])],
+          event_date: reportDates[i] || null,
+          // The items the company itself reports and what the text scan finds, confirming each other.
+          risk_signals: mergeSignals([...itemSignals(itemsList[i]), ...formSignals(forms[i])], riskSignals),
           key_findings: keyFindings,
           provider: "edgar",
         });
@@ -225,6 +230,7 @@ export async function fetchSeedSecFilings(input: {
       form:             row.filing_type,
       items:            [],
       is_amendment:     isAmendment(row.filing_type),
+      event_date:       null,
       document_url:     row.document_url,
       risk_signals:     row.risk_signals ?? [],
       key_findings:     row.key_findings ?? "",
