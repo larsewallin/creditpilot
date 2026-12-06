@@ -35,7 +35,7 @@
  *   last_checked_at ascending so coverage rotates fairly under the live cap.
  */
 import { secSignalLabel } from "../_shared/sec_signal_labels.ts";
-import { newInAmendment, secSeverity } from "../_shared/sec_8k_items.ts";
+import { newInAmendment, originalOf, secSeverity, type KnownFiling } from "../_shared/sec_8k_items.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
 import { fetchSecFilings, fetchSeedSecFilings } from "../_shared/skills/integration/fetch-sec-filing.ts";
 import { deliverMessage, LogProvider } from "../_shared/skills/integration/deliver-message.ts";
@@ -195,6 +195,7 @@ Deno.serve(async (req) => {
             accession_number: filing.accession_number,
             form:             filing.form,
             items:            filing.items,
+            event_date:       filing.event_date,
             document_url:     filing.document_url,
             cik:              filing.cik,
             provider:         filing.provider,
@@ -211,13 +212,23 @@ Deno.serve(async (req) => {
 
           // An amendment (8-K/A) usually corrects a filing already alerted on: only signals no
           // earlier filing of this customer raised make a new event, so one event never fires twice.
+          // The original is the filing with the same company, the same event date on the cover page
+          // (an amendment keeps it) and an item in common. The amendment updates that event: only
+          // what it adds raises a new one. Filings stored before event dates were kept fall back to
+          // the signals of the company's filings in the last 180 days.
+          let updatesFiling: KnownFiling | null = null;
           if (filing.is_amendment) {
-            const { data: earlier } = await supabase.from("sec_filings").select("risk_signals")
+            const { data: earlier } = await supabase.from("sec_filings").select("accession_number, event_date, items, risk_signals, filing_date")
               .eq("customer_id", customerId).neq("accession_number", filing.accession_number)
-              .gte("filing_date", new Date(Date.parse(filing.filing_date) - 180 * 86_400_000).toISOString().slice(0, 10));
-            const fresh = newInAmendment(filing.risk_signals, (earlier ?? []).map((e: any) => e.risk_signals ?? []));
+              .gte("filing_date", new Date(Date.parse(filing.filing_date) - 365 * 86_400_000).toISOString().slice(0, 10));
+            const known = (earlier ?? []) as KnownFiling[];
+            updatesFiling = originalOf(filing, known);
+            const compareWith = updatesFiling ? [updatesFiling]
+              : filing.event_date ? []
+              : known.filter((k) => Date.parse(k.filing_date) >= Date.parse(filing.filing_date) - 180 * 86_400_000);
+            const fresh = newInAmendment(filing.risk_signals, compareWith.map((k) => k.risk_signals ?? []));
             if (fresh.length === 0) {
-              console.log(`[sec-monitor-agent] ${companyName} ${filing.form} ${filing.accession_number}: repeats an earlier filing, no new event`);
+              console.log(`[sec-monitor-agent] ${companyName} ${filing.form} ${filing.accession_number}: updates ${updatesFiling?.accession_number ?? "an earlier filing"}, nothing new`);
               continue;
             }
             filing.risk_signals = fresh;
@@ -278,16 +289,22 @@ Deno.serve(async (req) => {
               exit_costs_layoffs: "Exit costs or layoffs reported",
               material_impairment: "Material impairment reported",
               auditor_change: "Auditor change reported",
+              delisting_notice: "Delisting notice received",
+              late_filing: "Late filing notice",
+              cybersecurity_incident: "Material cybersecurity incident reported",
+              material_agreement_terminated: "Material agreement terminated",
+              officer_change: "Director or officer change reported",
             };
-            const itemSignal = ["bankruptcy_filing", "debt_acceleration", "non_reliance_restatement", "exit_costs_layoffs", "material_impairment", "auditor_change"]
+            const itemSignal = ["bankruptcy_filing", "debt_acceleration", "non_reliance_restatement", "delisting_notice", "late_filing", "exit_costs_layoffs", "material_impairment", "auditor_change", "cybersecurity_incident", "material_agreement_terminated", "officer_change"]
               .find((x) => filing.risk_signals.includes(x));
             const concernCategory = itemSignal ? itemSignal
               : filing.risk_signals.includes("covenant_waiver") ? "covenant_waiver"
               : filing.risk_signals.includes("CEO_departure") ? "ceo_departure"
               : "other";
             const form = filing.form || filing.filing_type;
+            const update = updatesFiling ? ` (update to its ${updatesFiling.filing_date} filing)` : "";
             const title = itemSignal
-              ? `${companyName}: ${ITEM_TITLE[itemSignal]} in ${form} filing`
+              ? `${companyName}: ${ITEM_TITLE[itemSignal]} in ${form} filing${update}`
               : concernCategory === "covenant_waiver"
               ? `${companyName}: Covenant waiver disclosed in ${form} filing`
               : concernCategory === "ceo_departure"
