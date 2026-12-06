@@ -2225,7 +2225,7 @@ serve(async (req: Request) => {
         computedList: /\{\{\s*[A-Z_]+\s*\}\}/.test(rawAnswerText),
         // "Not in the data" said any way (harness q8 flaked when the sentence was not first).
         noData: /I don't have that information/i.test(plainAnswerText) ||
-          (verifiedTags.length === 0 && /\b(?:does not|doesn't) appear (?:among|in)|\bis not (?:a|one of (?:our|the|CreditPilot's)) customers?\b|\bno (?:record|customer) (?:of|named|called)\b/i.test(plainAnswerText)),
+          (verifiedTags.length === 0 && /\b(?:does not|doesn't) appear\b|\b(?:is not|isn't) (?:a |one of )?(?:our |the |CreditPilot's )?customers?\b|\b(?:is not|isn't) in (?:the|our|your|CreditPilot's)\b|\bnot in (?:the|our|your|CreditPilot's) (?:portfolio|data|records?|customer list)\b|\bno (?:record|customer|data|information)s? (?:of|for|on|about|named|called)\b|\b(?:could not|couldn't|can't|cannot) find\b/i.test(plainAnswerText)),
         hasFigures: /\d/.test(plainAnswerText.replace(/\b(?:19|20)\d\d\b/g, "")),
       });
       if (modelGrade) try {
