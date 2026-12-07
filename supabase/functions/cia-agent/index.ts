@@ -317,16 +317,23 @@ function buildHighRiskListBlock(
   }
   // Ranked in code by how serious the risk is (_shared/cia_risk_ranking.ts), with each
   // customer's reasons: never by size alone (review 2026-11-23: the largest account came first).
-  const totalExposure = lines.reduce((sum, { customer: c }) => sum + (c.current_exposure ?? 0), 0);
+  const totalExposure = lines.reduce((sum, { customer: c }) => sum + Number(c.current_exposure ?? 0), 0);
+  // Each customer's share of the flagged exposure, so the largest account stands out even when a
+  // more serious risk is listed above it (IH feedback 2026-12-06: a $3.26M account, half the total, came 4th).
+  const share = (c: any) => totalExposure > 0 ? Math.round((Number(c.current_exposure ?? 0) / totalExposure) * 100) : 0;
   const groups: string[] = [];
   for (const tier of [1, 2, 3, 4] as const) {
     const rows = lines.filter((l) => l.tier === tier);
     if (!rows.length) continue;
     groups.push(`**${RISK_TIER_TITLES[tier]}:**\n` + rows.map(({ tag, customer: c, reasons }) =>
-      `- **${sanitize(c.company_name)}**: ${reasons.join("; ")}. Exposure $${Number(c.current_exposure ?? 0).toLocaleString()}${c.credit_rating_score != null ? `, score ${c.credit_rating_score}/100 (${scoreBand(c.credit_rating_score)?.label ?? "no label"})` : ""} [${tag}]`
+      `- **${sanitize(c.company_name)}**: ${reasons.join("; ")}. Exposure $${Number(c.current_exposure ?? 0).toLocaleString()} (${share(c)}% of the flagged total)${c.credit_rating_score != null ? `, score ${c.credit_rating_score}/100 (${scoreBand(c.credit_rating_score)?.label ?? "no label"})` : ""} [${tag}]`
     ).join("\n"));
   }
-  return `**${lines.length} customer${lines.length === 1 ? "" : "s"}** show warning signs (combined exposure $${totalExposure.toLocaleString()}), most serious first:\n\n${groups.join("\n\n")}`;
+  const largest = lines.reduce((a, b) => Number(b.customer.current_exposure ?? 0) > Number(a.customer.current_exposure ?? 0) ? b : a);
+  const largestNote = lines.length > 1 && share(largest.customer) >= 25
+    ? `\n\n**Largest exposure:** ${sanitize(largest.customer.company_name)}, $${Number(largest.customer.current_exposure ?? 0).toLocaleString()} (${share(largest.customer)}% of the flagged total), listed under "${RISK_TIER_TITLES[largest.tier]}".`
+    : "";
+  return `**${lines.length} customer${lines.length === 1 ? "" : "s"}** show warning signs (combined exposure $${totalExposure.toLocaleString()}). Grouped by how serious the risk is, with each customer's share of that total.${largestNote}\n\n${groups.join("\n\n")}`;
 }
 
 // ─── Question router ─────────────────────────────────────────────────────────
@@ -1129,7 +1136,7 @@ function estimateCost(model: string, u: { input_tokens: number; output_tokens: n
 // (was 6 hours; lowered for cost).
 const SAVED_ANSWER_MAX_AGE_MS = 24 * 3600 * 1000;
 /** Bump when the way CIA answers changes, so saved demo answers written before are not replayed. */
-const ANSWER_VERSION = 5; // 5: convergence list spliced in code (2026-11-24)
+const ANSWER_VERSION = 6; // 6: risk list shows each share of exposure (2026-12-06)
 
 // deno-lint-ignore no-explicit-any
 async function savedAnswer(db: any, question: string): Promise<{ id: string; created_at: string; answer: Record<string, unknown> } | null> {
