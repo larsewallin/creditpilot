@@ -31,6 +31,7 @@ import { loadPolicy } from "../_shared/policy/policy.ts";
 import { authorityOf, authorityText, mayApprove } from "../_shared/policy/authority.ts";
 import { inBackground, replayDemoAgents } from "../_shared/demo_replay.ts";
 import { rebuildDemo } from "../_shared/demo/rebuild.ts";
+import { loadDecisionSnapshot } from "../_shared/decision_snapshot.ts";
 import { DEMO_REPLAY_HEADER } from "../_shared/demo/replay_auth.ts";
 
 const corsHeaders = {
@@ -135,6 +136,7 @@ Deno.serve(async (req) => {
           reviewed_at: new Date().toISOString(),
           review_note: note || null,
           decided_value: newLimit,
+          decision_snapshot: await loadDecisionSnapshot(supabase, pa),
           ...(approver ? { reviewed_by_user: approver.user_id } : {}),
         })
         .eq("id", pending_action_id)
@@ -167,8 +169,9 @@ Deno.serve(async (req) => {
     if (action === "reject") {
       const { pending_action_id, note } = body;
       if (!pending_action_id) return json({ error: "Missing pending_action_id" }, 400);
-      const { data: own } = await supabase.from("pending_actions").select("is_demo").eq("id", pending_action_id).maybeSingle();
+      const { data: own } = await supabase.from("pending_actions").select("is_demo, status, customer_id, current_value, proposed_value, rationale").eq("id", pending_action_id).maybeSingle();
       if (!own || own.is_demo !== DEMO) return json({ error: "Unknown action" }, 404);
+      if (own.status !== "pending") return json({ error: `This action is already ${own.status}` }, 409);
       if (await isNewCustomerProposal(supabase, pending_action_id)) {
         return json({ error: "New-customer limits are decided through onboarding (signed-in credit manager)" }, 400);
       }
@@ -180,8 +183,11 @@ Deno.serve(async (req) => {
           reviewed_by: reviewer,
           reviewed_at: new Date().toISOString(),
           review_note: note || null,
+          decision_snapshot: await loadDecisionSnapshot(supabase, own),
+          ...(approver ? { reviewed_by_user: approver.user_id } : {}),
         })
-        .eq("id", pending_action_id);
+        .eq("id", pending_action_id)
+        .eq("status", "pending");
       if (error) return json({ error: error.message }, 500);
 
       return json({ ok: true });

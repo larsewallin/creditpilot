@@ -29,6 +29,7 @@
  * score_results, and onboarding events via publishEvent (cia_processed = true, so the
  * monitoring briefing never reads prospects).
  */
+import { loadDecisionSnapshot } from "../_shared/decision_snapshot.ts";
 import { loadPolicy } from "../_shared/policy/policy.ts";
 import { authorityOf, authorityText, mayApprove } from "../_shared/policy/authority.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
@@ -429,7 +430,7 @@ async function decide(db: SupabaseClient, user: AuthedUser, body: Record<string,
   if (decision === "decline") {
     if (note.length < 10) throw new UserError("A note explaining the decline is required (at least 10 characters)");
     await db.from("pending_actions").update({ status: "rejected", reviewed_by: user.email, reviewed_by_user: user.user_id,
-      reviewed_at: now, review_note: note, decided_value: 0 }).eq("id", action.id);
+      reviewed_at: now, review_note: note, decided_value: 0, decision_snapshot: await loadDecisionSnapshot(db, action) }).eq("id", action.id);
     await db.from("customers").update({ lifecycle_status: "declined", updated_at: now }).eq("id", row.customer_id).eq("lifecycle_status", "prospect");
     await db.from("credit_applications").update({ status: "decided", stage: "decision", updated_at: now,
       outcome: { ...outcome, decision: { decision: "declined", by: user.email, at: now, note } } }).eq("id", row.id);
@@ -469,7 +470,7 @@ async function decide(db: SupabaseClient, user: AuthedUser, body: Record<string,
   }
 
   await db.from("pending_actions").update({ status: "approved", reviewed_by: user.email, reviewed_by_user: user.user_id,
-    reviewed_at: now, review_note: note || null, decided_value: approved }).eq("id", action.id);
+    reviewed_at: now, review_note: note || null, decided_value: approved, decision_snapshot: await loadDecisionSnapshot(db, action) }).eq("id", action.id);
 
   const { data: baseline, error: bErr } = await db.from("underwriting_baseline").insert({
     customer_id: row.customer_id, application_id: row.id, approved_limit_usd: approved,
