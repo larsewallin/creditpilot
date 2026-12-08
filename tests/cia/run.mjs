@@ -208,6 +208,7 @@ if (failed > 0) {
         console.log(`    • ${f}`);
       }
       if (r.response?.confidence_reason) console.log(`    confidence reason: ${r.response.confidence_reason}`);
+      if (r.response?.answer) console.log(`    answer: ${String(r.response.answer).replace(/\s+/g, " ").slice(0, 400)}`);
     }
   }
   console.log();

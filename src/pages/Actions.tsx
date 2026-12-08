@@ -1,3 +1,4 @@
+import { DecisionSnapshot } from "@/components/DecisionSnapshot";
 import { DemoDataNotice } from "@/components/DemoDataNotice";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -394,6 +395,8 @@ export default function Actions() {
                   <th className="text-left p-3 font-medium">Action</th>
                   <th className="text-left p-3 font-medium">Status</th>
                   <th className="text-left p-3 font-medium">Note</th>
+                  <th className="text-left p-3 font-medium">Decided by</th>
+                  <th className="text-left p-3 font-medium">Figures</th>
                   <th className="text-left p-3 font-medium">Date</th>
                 </tr>
               </thead>
@@ -405,8 +408,13 @@ export default function Actions() {
                       <td className="p-3">
                         <span className="font-medium text-xs">{cust?.company_name ?? "—"}</span>
                       </td>
-                      <td className="p-3 text-xs capitalize text-muted-foreground">
-                        {action.action_type?.replace(/_/g, " ").toLowerCase()}
+                      <td className="p-3 text-xs text-muted-foreground">
+                        <span className="capitalize">{action.action_type?.replace(/_/g, " ").toLowerCase()}</span>
+                        {action.status === "approved" && action.decided_value != null && action.current_value != null && (
+                          <div className="tabular-nums">
+                            ${Math.round(Number(action.current_value)).toLocaleString("en-US")} → ${Math.round(Number(action.decided_value)).toLocaleString("en-US")}
+                          </div>
+                        )}
                       </td>
                       <td className="p-3">
                         {action.status === "approved" ? (
@@ -421,6 +429,10 @@ export default function Actions() {
                       </td>
                       <td className="p-3 text-xs text-muted-foreground max-w-[200px] truncate">
                         {action.review_note ?? <span className="text-muted-foreground/50">—</span>}
+                      </td>
+                      <td className="p-3 text-xs text-muted-foreground">{action.reviewed_by ?? "—"}</td>
+                      <td className="p-3 text-xs align-top">
+                        <DecisionSnapshot snapshot={action.decision_snapshot} policyVersion={action.decision_policy_version} />
                       </td>
                       <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">
                         {action.reviewed_at
