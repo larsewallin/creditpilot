@@ -15,7 +15,15 @@ export async function initDemo() {
   const { error: resetError } = await supabase.functions.invoke("demo-actions", {
     body: { action: "reset" },
   });
-  if (resetError) console.error("[initDemo] reset failed:", resetError.message);
+  if (resetError) {
+    // A cooldown answer (429) says when the demo can be reset again: show it, skip the wait.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const ctx = (resetError as any)?.context;
+    let message = resetError.message;
+    try { const b = await ctx?.json?.(); if (b?.error) message = b.error; } catch { /* keep the generic message */ }
+    if (ctx?.status === 429) throw new Error(message);
+    console.error("[initDemo] reset failed:", message);
+  }
 
   // ── 2. Agents ─────────────────────────────────────────────────────────────
   // demo-actions runs every agent on the server after the reset (it keeps going if this

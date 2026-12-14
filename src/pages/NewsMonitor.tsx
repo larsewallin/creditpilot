@@ -52,6 +52,13 @@ export default function NewsMonitor() {
         </div>
       </div>
 
+      {!DEMO_MODE && (news ?? []).some((n) => n.classification_source === "keyword") && (
+        <p className="rounded-md bg-amber-500/10 text-amber-800 px-3 py-2 text-xs">
+          No AI model is set up, so news is sorted by keywords only: only clear matches (insolvency, default, layoffs…) raise an
+          alert, and the severity is rougher. Connect Anthropic or your own model in Settings › Connectors.
+        </p>
+      )}
+
       <DemoDataNotice message="These are fictional headlines generated for illustration, not real published articles. No external links exist because nothing was actually published." />
 
       {/* All Articles Table */}

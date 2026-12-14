@@ -53,7 +53,7 @@ export async function rebuildDemo(db: Db, today = new Date()): Promise<RebuildRe
   // 4. Write today's rows, and the day they describe: the pages age invoices against it
   // (private.app_today()), not against the database's UTC date (review 2026-11-23).
   const asOf = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())).toISOString().slice(0, 10);
-  await must("demo as-of date", db.from("instance_settings").update({ demo_as_of: asOf }).eq("id", true));
+  await must("demo as-of date", db.from("instance_settings").update({ demo_as_of: asOf, demo_rebuilt_at: today.toISOString() }).eq("id", true));
   await must("customers", db.from("customers").upsert(rows.customers, { onConflict: "id" }));
   for (const [table, data] of [
     ["invoices", rows.invoices], ["payment_transactions", rows.payments], ["seed_news", rows.seedNews],

@@ -95,7 +95,7 @@ export const CONNECTORS: Connector[] = [
   { key: "teams", category: "alerts", name: "Microsoft Teams", feeds: "The same alerts in a Teams channel", settings: ["TEAMS_WEBHOOK_URL"], kind: "key", optional: true },
   { key: "slack", category: "alerts", name: "Slack", feeds: "The same alerts in a Slack channel", settings: ["SLACK_WEBHOOK_URL"], kind: "key", optional: true },
 
-  { key: "anthropic", category: "ai", name: "Anthropic Claude", feeds: "Questions about the portfolio, the daily briefing, news classification", settings: ["ANTHROPIC_API_KEY"], kind: "key" },
+  { key: "anthropic", category: "ai", name: "Anthropic Claude", feeds: "Questions about the portfolio, the daily briefing, news classification. Without an AI model (this or your own) the assistant can't answer and news is sorted by keywords only: fewer, rougher alerts", settings: ["ANTHROPIC_API_KEY"], kind: "key" },
   { key: "own_model", category: "ai", name: "Your own model (Ollama, vLLM or any OpenAI-compatible server)", feeds: "The same, with nothing sent outside your network (no web research); instead of Anthropic", settings: ["LLM_PROVIDER", "LLM_BASE_URL", "LLM_MODEL"], kind: "key", optional: true },
 ];
 
@@ -112,6 +112,10 @@ export function connectorStatuses(has: (name: string) => boolean): ConnectorView
     else if (c.kind === "default_url") status = missing.length ? "default" : "connected";
     else status = missing.length === 0 ? "connected" : "not_set";
     if (c.key === "email") status = has("SENDGRID_API_KEY") ? "connected" : "not_set";
+    // Your own model replaces Anthropic: then Anthropic is not needed.
+    if (c.key === "anthropic" && status === "not_set" && has("LLM_PROVIDER") && has("LLM_BASE_URL") && has("LLM_MODEL")) {
+      return { ...c, status, optional: true, missing };
+    }
     return { ...c, status, missing: status === "connected" ? [] : missing };
   });
 }

@@ -52,6 +52,8 @@ const corsHeaders = {
 
 const RATE_LIMIT_MINUTES = 60;
 const CONFIDENCE_THRESHOLD = 0.7;
+/** Without an AI model: keyword matches for critical and high news (scored 0.6) are kept. */
+const KEYWORD_ONLY_THRESHOLD = 0.6;
 const MAX_CUSTOMERS = 10;
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
@@ -230,7 +232,12 @@ Deno.serve(async (req) => {
           ` by=${classification.classified_by}`
         );
 
-        if (classification.confidence < CONFIDENCE_THRESHOLD) {
+        // No AI model set up: news is sorted by keywords only. A critical or high keyword match
+        // (confidence 0.6) is kept, so an install without a model still gets news alerts; weaker
+        // matches are skipped. Settings › Connectors and the News page say a model is missing.
+        const threshold = !DEMO_MODE && !llmAvailable() && classification.classified_by === "keyword"
+          ? KEYWORD_ONLY_THRESHOLD : CONFIDENCE_THRESHOLD;
+        if (classification.confidence < threshold) {
           console.log(`[news-monitor-agent]   Low confidence — skipping`);
           continue;
         }

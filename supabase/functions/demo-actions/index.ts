@@ -31,8 +31,10 @@ import { loadPolicy } from "../_shared/policy/policy.ts";
 import { authorityOf, authorityText, mayApprove } from "../_shared/policy/authority.ts";
 import { inBackground, replayDemoAgents } from "../_shared/demo_replay.ts";
 import { rebuildDemo } from "../_shared/demo/rebuild.ts";
+import { resetWaitMinutes } from "../_shared/demo/cooldown.ts";
 import { loadDecisionSnapshot } from "../_shared/decision_snapshot.ts";
-import { DEMO_REPLAY_HEADER } from "../_shared/demo/replay_auth.ts";
+import { DEMO_REPLAY_HEADER, isDemoReplay } from "../_shared/demo/replay_auth.ts";
+import { sameSecret } from "../_shared/agent_gate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -194,6 +196,16 @@ Deno.serve(async (req) => {
     }
 
     if (action === "reset") {
+      // A cooldown after each rebuild, so visitors can't keep rerunning every agent. The daily
+      // refresh (scheduler secret) and the demo's own replay skip it.
+      const trusted = isDemoReplay(req) || sameSecret(req.headers.get("x-scheduler-secret") ?? "", Deno.env.get("SCHEDULER_SECRET") ?? "");
+      if (!trusted) {
+        const { data: inst } = await supabase.from("instance_settings").select("demo_rebuilt_at").eq("id", true).maybeSingle();
+        const wait = resetWaitMinutes(inst?.demo_rebuilt_at ?? null, new Date());
+        if (wait > 0) {
+          return json({ error: `The demo was reset a few minutes ago. You can reset it again in ${wait} minute${wait === 1 ? "" : "s"}.`, retry_after_minutes: wait }, 429);
+        }
+      }
       // Rebuild the demo from the story table for today (the demo data rewrite):
       // every demo row deleted and written again, nothing rolled forward, so every page agrees and
       // the demo looks the same any day. The agents then run on it (below).

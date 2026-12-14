@@ -22,6 +22,7 @@
  */
 
 import { POLICY_DEFAULTS, type CreditPolicy } from "../../policy/defaults.ts";
+import { roundHalfAway } from "../../round.ts";
 
 export interface PaymentTransaction {
   payment_date: string;
@@ -77,7 +78,7 @@ export function analysePaymentBehaviour(
   // On-time rate: the share of payments made on time, over all the history given. The same
   // number as the Payments page's "On-time (all)" (v_payment_behaviour_current), so the limit
   // proposal, the page and the assistant quote one figure (2026-11-23).
-  const on_time_rate = Math.round((sorted.filter(onTime).length / total) * 1000) / 1000;
+  const on_time_rate = roundHalfAway(sorted.filter(onTime).length / total, 3);
 
   const avg_days_early_late =
     sorted.reduce((sum, t) => sum + (t.days_early_late ?? 0) * (t.amount ?? 1), 0) / totalAmount;
@@ -124,8 +125,8 @@ export function analysePaymentBehaviour(
 
   return {
     on_time_rate,
-    avg_days_early_late: Math.round(avg_days_early_late * 10) / 10,
-    avg_days_to_pay: Math.round(avg_days_to_pay * 10) / 10,
+    avg_days_early_late: roundHalfAway(avg_days_early_late, 1),
+    avg_days_to_pay: roundHalfAway(avg_days_to_pay, 1),
     trend,
     total_transactions: total,
     recent_on_time_rate,
