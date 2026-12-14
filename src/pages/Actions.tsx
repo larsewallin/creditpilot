@@ -148,8 +148,8 @@ export default function Actions() {
       await initDemo();
       queryClient.invalidateQueries();
       toast.success("Demo reset successfully");
-    } catch {
-      toast.error("Failed to reset demo");
+    } catch (e) {
+      toast.error(e instanceof Error && /reset it again/.test(e.message) ? e.message : "Failed to reset demo");
     } finally {
       setResetting(false);
     }

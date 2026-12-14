@@ -61,6 +61,7 @@ import { publishEvent } from "../_shared/publishEvent.ts";
 import { severityToScore } from "../_shared/event_schemas.ts";
 import { agentCallerProblem } from "../_shared/agent_gate.ts";
 import { isDemoReplay } from "../_shared/demo/replay_auth.ts";
+import { roundHalfAway } from "../_shared/round.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -74,7 +75,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /** "13.3 days late", "2.7 days early", "on the due date" — never "-2.7 days late". */
 function lateness(days: number | string | null | undefined): string {
-  const d = Math.round(Number(days ?? 0) * 10) / 10;
+  const d = roundHalfAway(Number(days ?? 0), 1);
   if (d > 0) return `${d} days late`;
   if (d < 0) return `${Math.abs(d)} days early`;
   return "on the due date";

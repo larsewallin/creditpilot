@@ -172,9 +172,11 @@ Deno.serve(async (req) => {
           .order("payment_date", { ascending: false })
           .limit(500);
         if (txError) { console.error("[ar-aging-agent] payment_transactions query failed:", txError.message); continue; }
-        const b = analysePaymentBehaviour(tx ?? [], policyFor(policy, groups, c.policy_group).payments, Number(c.payment_terms_days) || 30);
+        const payRules = policyFor(policy, groups, c.policy_group).payments;
+        const b = analysePaymentBehaviour(tx ?? [], payRules, Number(c.payment_terms_days) || 30);
         const { error: upError } = await supabase.from("customers").update({
           payment_on_time_rate: b.on_time_rate,
+          payment_grace_days: payRules.grace_days,
           payment_avg_days_early_late: b.avg_days_early_late,
           payment_trend: b.trend,
           payment_health: b.health,
@@ -208,6 +210,7 @@ Deno.serve(async (req) => {
 
       const { error: behaviourError } = await supabase.from("customers").update({
         payment_on_time_rate: behaviour.on_time_rate,
+        payment_grace_days: rules.payments.grace_days,
         payment_avg_days_early_late: behaviour.avg_days_early_late,
         payment_trend: behaviour.trend,
         payment_health: behaviour.health,

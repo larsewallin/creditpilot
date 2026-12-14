@@ -1,3 +1,4 @@
+import { roundHalfAway } from "./round.ts";
 /**
  * Small charts under a CIA answer (CIA v2, 2026-11-19). Every number is computed here from the
  * rows already read for the answer, never by the model (CLAUDE.md: no LLM arithmetic over
@@ -25,7 +26,7 @@ interface Inputs {
 }
 
 const num = (v: unknown) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
-const round1 = (v: number) => Math.round(v * 10) / 10;
+const round1 = (v: number) => roundHalfAway(v, 1);
 const usd = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
 
 function agingRows(s: any, keys: { current: string; b1: string; b2: string; b3: string; b4: string }): ChartRow[] {

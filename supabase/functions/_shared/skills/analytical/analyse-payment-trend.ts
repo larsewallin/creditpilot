@@ -36,6 +36,7 @@
  */
 
 import { POLICY_DEFAULTS, type CreditPolicy } from "../../policy/defaults.ts";
+import { roundHalfAway } from "../../round.ts";
 
 export interface PaymentTrendTransaction {
   payment_date: string;
@@ -96,7 +97,7 @@ function populationStdDev(values: number[]): number {
 }
 
 function round1(n: number): number {
-  return Math.round(n * 10) / 10;
+  return roundHalfAway(n, 1);
 }
 
 type TrendRules = CreditPolicy["payment_trend"];
