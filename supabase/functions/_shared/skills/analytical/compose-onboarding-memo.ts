@@ -44,6 +44,9 @@ export const REASON_TEXT: Record<string, string> = {
   TRADE_REFERENCES_SHORT: "Fewer trade references than the policy asks for this company's size and score.",
   NO_SUPPORTABLE_LIMIT: "The evidence supports no limit.",
   FINANCIALS_STALE: "The accounts are older than this score allows; ask the customer for newer (or interim) accounts.",
+  SCREENING_FLAGS: "Screening raised flags that did not stop the application; the approver confirms them.",
+  NEGATIVE_NEWS: "A high or critical news alert names this company.",
+  WARNING_CUT: "The policy cuts the proposal for the warnings the approver confirms.",
 };
 
 const usd = (n?: number) => (n === undefined || n === null ? "n/a" : `$${Math.round(n).toLocaleString("en-US")}`);

@@ -243,6 +243,8 @@ export interface OnboardingSettings {
     score_multipliers: Record<import("../score_scale.ts").ScoreKey, number>;
     higher_limit_note_ratio: number;            // supportable ≥ ratio × requested
     rounding_usd: number;                       // round down to this step
+    warning_cut_pct?: number;                   // cut per warning (Adequate or better); 0 = none
+    warning_cut_max_pct?: number;               // most the warnings may cut in total
   };
   financials: {
     /** Newer accounts are needed once the financial year end is this many months old, by score. */
@@ -337,5 +339,8 @@ export interface OnboardingOutcome {
     risk_adjusted_cap_usd?: number;
     /** Trade references the policy asks of this applicant (by size and score), and how many were given. */
     trade_references?: { required: number; provided: number };
+    /** Warnings the approver must confirm (warnings.ts), and the policy's cut for them (0 by default). */
+    warnings?: string[];
+    warning_cut_pct?: number;
   };
 }
