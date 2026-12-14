@@ -42,6 +42,11 @@ export const ONBOARDING_DEFAULTS: OnboardingSettings = {
     score_multipliers: { very_strong: 1, strong: 1, adequate: 1, watch: 0.8, elevated: 0.5, high_risk: 0 },
     higher_limit_note_ratio: 1.2,
     rounding_usd: 5_000,
+    // Warnings the score does not price in (_shared/onboarding/warnings.ts): the approver confirms
+    // them; by default they cut nothing (founder 2026-12-14). A cut per warning, up to a maximum,
+    // applies to Adequate-or-better scores when set.
+    warning_cut_pct: 0,
+    warning_cut_max_pct: 30,
   },
   // Months a financial year end may be old before newer accounts are asked for. Lower score, stricter:
   // annual accounts usually arrive 90-120 days after year end (12 + 3-4 months), Keen itself holds a

@@ -15,6 +15,7 @@ import { useAuth } from "@/lib/auth";
 import { getSettings } from "@/lib/onboarding";
 import { authorityOf, authorityText, isApprover } from "@/lib/authority";
 import { formatCurrency } from "@/lib/format";
+import { WARNING_LABEL, warningsOf } from "@/lib/onboardingWarnings";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,6 +64,8 @@ export function NewCustomerActionCard({ action }: { action: Action }) {
   // An amount a colleague recommended above their authority is what the approver decides on.
   const [amount, setAmount] = useState(String((action as { escalated_value?: number | null }).escalated_value ?? action.proposed_value ?? ""));
   const [note, setNote] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const warnings = warningsOf(action.reason_codes);
   const canDecide = !!appUser && isApprover(appUser.role);
   // Approval authority from the company's policy (Settings › Credit policy › Approval authority).
   const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings, enabled: canDecide, staleTime: 60_000 });
@@ -84,7 +87,7 @@ export function NewCustomerActionCard({ action }: { action: Action }) {
     mutationFn: async (decision: "approve" | "decline") => {
       const { data, error } = await supabase.functions.invoke("onboarding", {
         body: {
-          action: "decide", pending_action_id: action.id, decision, note,
+          action: "decide", pending_action_id: action.id, decision, note, warnings_confirmed: confirmed,
           approved_value: decision === "approve" ? Number(amount.replace(/[^0-9.]/g, "")) : undefined,
         },
       });
@@ -179,10 +182,20 @@ export function NewCustomerActionCard({ action }: { action: Action }) {
           <label className="block text-[10px] text-muted-foreground">Approved limit (USD)</label>
           <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="numeric" className="h-8 text-xs font-mono max-w-[200px]" />
           {approvals && <p className="text-[10px] text-muted-foreground">Your approval authority: {authorityText(authority)}.{overAuthority ? " This amount is above it, so it becomes a recommendation for someone whose authority covers it." : ""}</p>}
+          {warnings.length > 0 && (
+            <div className="rounded-md bg-amber-500/10 px-3 py-2 space-y-1">
+              <p className="font-medium text-foreground">Warnings to confirm before approving</p>
+              <ul className="list-disc pl-4">{warnings.map((w) => <li key={w}>{WARNING_LABEL[w] ?? w}</li>)}</ul>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+                I have reviewed these warnings
+              </label>
+            </div>
+          )}
           <Textarea placeholder={isDecline ? "Why approve against the recommendation (required)" : "Note (required if you change the amount)"} value={note}
             onChange={(e) => setNote(e.target.value)} className="text-xs min-h-[60px]" />
           <div className="flex gap-2">
-            <Button size="sm" className="h-7 text-xs" onClick={() => decide.mutate("approve")} disabled={decide.isPending}>
+            <Button size="sm" className="h-7 text-xs" onClick={() => decide.mutate("approve")} disabled={decide.isPending || (warnings.length > 0 && !confirmed)}>
               {decide.isPending && <Loader2 className="h-3 w-3 animate-spin mr-1" />}{overAuthority ? "Recommend" : "Confirm approval"}
             </Button>
             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setMode("idle")}>Cancel</Button>

@@ -131,6 +131,8 @@ export const FIELD_INFO: Record<string, FieldInfo> = {
   "onboarding.limits:score_multipliers.high_risk": { label: "Share of the cap: High risk", unit: "%", kind: "fraction" },
   "onboarding.limits:higher_limit_note_ratio": { label: "Note a higher supportable limit from", unit: "× the request" },
   "onboarding.limits:rounding_usd": { label: "Round limits down to", unit: "USD" },
+  "onboarding.limits:warning_cut_pct": { label: "Cut per warning the approver confirms (Adequate or better; 0 = none)", unit: "%" },
+  "onboarding.limits:warning_cut_max_pct": { label: "Most the warnings may cut in total", unit: "%" },
 
   "onboarding.screening:name_match_review_threshold": { label: "Sanctions name match: review from", unit: "similarity 0–1" },
   "onboarding.screening:name_match_hit_threshold": { label: "Sanctions name match: hit from", unit: "similarity 0–1" },

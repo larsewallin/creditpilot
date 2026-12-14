@@ -30,6 +30,7 @@
  * monitoring briefing never reads prospects).
  */
 import { loadDecisionSnapshot } from "../_shared/decision_snapshot.ts";
+import { WARNING_LABEL, warningsOf } from "../_shared/onboarding/warnings.ts";
 import { loadPolicy } from "../_shared/policy/policy.ts";
 import { authorityOf, authorityText, mayApprove } from "../_shared/policy/authority.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
@@ -459,6 +460,12 @@ async function decide(db: SupabaseClient, user: AuthedUser, body: Record<string,
   // Approving a colleague's escalated amount carries their note (they explained the amount).
   const acceptsEscalation = action.escalated_value != null && approved === Number(action.escalated_value) && !!action.recommended_note;
   if (override && note.length < 10 && !acceptsEscalation) throw new UserError("A note is required when the amount differs from the proposal or the proposal was not to approve");
+
+  // Warnings the score does not price in: the approver confirms them (founder 2026-12-14).
+  const warnings = outcome.proposal?.warnings ?? warningsOf(outcome.proposal?.reason_codes);
+  if (warnings.length && body.warnings_confirmed !== true) {
+    throw new UserError(`Confirm the warnings before approving: ${warnings.map((w) => WARNING_LABEL[w] ?? w).join("; ")}`);
+  }
 
   // Approval authority: above this person's amount they recommend, and someone with enough approves.
   const { policy } = await loadPolicy(db);

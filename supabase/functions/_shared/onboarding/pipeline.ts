@@ -24,6 +24,7 @@ import { activeScoreOrder, PROVIDER, SCORE_PROVIDERS } from "./score_providers.t
 import { selectCreditScore } from "../skills/analytical/select-credit-score.ts";
 import { calculateOnboardingLimit, scoreToBand } from "../skills/analytical/calculate-onboarding-limit.ts";
 import { matchSanctionsName, normalize, prepareSanctionsList, type PreparedEntry } from "../skills/analytical/match-sanctions-name.ts";
+import { applyWarningCut, warningsOf } from "./warnings.ts";
 
 export interface RunOptions {
   settings?: OnboardingSettings;
@@ -203,6 +204,12 @@ export async function runOnboarding(
   if ((app.trade_references?.length ?? 0) < refsNeeded) reason_codes.push("TRADE_REFERENCES_SHORT");
   if (picked.used_fallback) reason_codes.push("SCORE_FALLBACK");
   if (financials_age?.status === "stale") reason_codes.push("FINANCIALS_STALE");
+  if ((out.screening?.fraud_flags?.length ?? 0) > 0) reason_codes.push("SCREENING_FLAGS");
+  if (macro_context.some((e) => e.source_agent === "news_agent" && severe(e))) reason_codes.push("NEGATIVE_NEWS");
+  // Warnings the approver confirms; a cut only if the policy sets one (0 by default).
+  const warnings = warningsOf(reason_codes);
+  const cut = applyWarningCut(limit.proposed_usd ?? 0, warnings, band, { ...ONBOARDING_DEFAULTS.limits, ...settings.limits });
+  if (cut.cut_pct > 0) reason_codes.push("WARNING_CUT");
 
   out.stopped_at = "decision";
   out.events.push("CREDIT_ANALYSIS_COMPLETE");
@@ -211,7 +218,7 @@ export async function runOnboarding(
     requested_usd: limit.requested_usd,
     recommended_usd: limit.recommended_usd,
     supportable_usd: limit.supportable_usd,
-    proposed_usd: limit.proposed_usd,
+    proposed_usd: cut.cut_pct > 0 ? cut.proposed : limit.proposed_usd,
     binding_method: limit.binding_method,
     higher_limit_note: limit.higher_limit_note,
     macro_haircut_applied: limit.macro_haircut_applied,
@@ -220,6 +227,8 @@ export async function runOnboarding(
     caps: limit.caps,
     risk_adjusted_cap_usd: limit.risk_adjusted_cap_usd,
     trade_references: { required: refsNeeded, provided: app.trade_references?.length ?? 0 },
+    warnings,
+    warning_cut_pct: cut.cut_pct,
   };
   return out;
 }
