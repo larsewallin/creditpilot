@@ -227,44 +227,23 @@ Deno.serve(async (req) => {
       );
     }
 
-    if (matchedCustomerIds.length > 0) {
-      const { error: deleteError } = await supabase
-        .from("invoices")
-        .delete()
-        .in("customer_id", matchedCustomerIds)
-        .in("status", ["open", "overdue"])
-        .eq("is_demo", isDemo);
-
-      if (deleteError) {
-        return new Response(
-          JSON.stringify({ error: "Failed to clear existing invoices", detail: deleteError.message }),
-          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-    }
-
-    // ── Insert new invoices ─────────────────────────────────────────────────
-
+    // Delete, insert and refresh in one database transaction (fn_replace_open_invoices): a
+    // failure leaves every customer's invoices as they were, never half replaced.
     let inserted = 0;
-    if (toInsert.length > 0) {
-      const { error: insertError } = await supabase.from("invoices").insert(toInsert);
-      if (insertError) {
+    if (matchedCustomerIds.length > 0) {
+      const { data: count, error: replaceError } = await supabase.rpc("fn_replace_open_invoices", {
+        p_customer_ids: matchedCustomerIds,
+        p_is_demo: isDemo,
+        p_rows: toInsert,
+        p_as_of: as_of_date ?? new Date().toISOString().split("T")[0],
+      });
+      if (replaceError) {
         return new Response(
-          JSON.stringify({ error: "Failed to insert invoices", detail: insertError.message }),
+          JSON.stringify({ error: "The upload was not saved; nothing changed", detail: replaceError.message }),
           { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
-      inserted = toInsert.length;
-
-      for (const customerId of matchedCustomerIds) {
-        const { error: refreshError } = await supabase.rpc("fn_refresh_ar_aging", {
-          p_customer_id: customerId,
-          p_as_of: as_of_date ?? new Date().toISOString().split("T")[0],
-        });
-        if (refreshError) {
-          console.error(`Snapshot refresh failed for customer ${customerId}:`, refreshError.message);
-        }
-      }
+      inserted = Number(count ?? toInsert.length);
     }
 
     return new Response(
