@@ -43,7 +43,9 @@ import { publishEvent } from "../_shared/publishEvent.ts";
 import { SectorEnum } from "../_shared/event_schemas.ts";
 import { NEW_CREDIT_LIMIT, decisionLabel, underwritingAssumptions } from "../_shared/onboarding/decision.ts";
 import { companyLookup, prefillFromCard, isCompanyId } from "../_shared/onboarding/company_lookup.ts";
-import { KEEN_IN_ONBOARDING, PROVIDER } from "../_shared/onboarding/score_providers.ts";
+import { KEEN_IN_ONBOARDING, PROVIDER, PROVIDER_LIST } from "../_shared/onboarding/score_providers.ts";
+import { checkReportAnswer, readReportRequest, type ReportFileType } from "../_shared/onboarding/read_report.ts";
+import { complete, llmConfig } from "../_shared/llm.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -79,6 +81,10 @@ Deno.serve(async (req) => {
       case "upload_report": {
         const user = await requireUser(req, [...RUNNERS]);
         return json(await uploadReport(db, user, body));
+      }
+      case "read_report": {
+        await requireUser(req, [...RUNNERS]);
+        return json(await readReport(db, body));
       }
       case "report_url": {
         await requireUser(req, [...RUNNERS, ...DISPOSERS]);
@@ -197,6 +203,25 @@ async function uploadReport(db: SupabaseClient, user: AuthedUser, body: Record<s
   if (error) throw new Error(`Could not store the report: ${error.message}`);
   console.log(`[onboarding] report stored by ${user.user_id}: ${path}`);
   return { path, file_name: fileName };
+}
+
+/** Reads the score off a stored report (read_report.ts): the model transcribes, code checks. */
+async function readReport(db: SupabaseClient, body: Record<string, unknown>) {
+  const path = String(body.path ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}\/[0-9a-f-]{36}\.(pdf|png|jpg)$/.test(path)) throw new UserError("Unknown report");
+  const cfg = llmConfig();
+  if (cfg.provider !== "anthropic" || !cfg.apiKey) {
+    throw new UserError("Reading a report needs Anthropic (your own model can't open PDFs or images here). Type the score from the report.");
+  }
+  const { data, error } = await db.storage.from("credit-reports").download(path);
+  if (error || !data) throw new Error(`Could not open the report: ${error?.message ?? "not found"}`);
+  const bytes = new Uint8Array(await data.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const type = path.slice(-3) as ReportFileType;
+  const ids = PROVIDER_LIST.map((p) => p.id).filter((id) => id !== "keen");
+  const answer = await complete(readReportRequest(type, btoa(bin), ids));
+  return checkReportAnswer(answer.content[0]?.text ?? "", ids);
 }
 
 /** A 10-minute link to a stored report. */
