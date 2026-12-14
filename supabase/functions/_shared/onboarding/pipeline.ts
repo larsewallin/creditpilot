@@ -132,7 +132,7 @@ export async function runOnboarding(
   // (Keen if the company uses it, then whatever else it uses). Never an average.
   const picked = opts.demoScore !== undefined
     ? { source: "demo", result: { score: opts.demoScore, raw: `Demo score ${opts.demoScore}` } as { score: number; raw: string; max_credit_recommendation_usd?: number; keen?: unknown }, fallbacks: [], used_fallback: false }
-    : await selectCreditScore(opts.keenPaused ? activeScoreOrder(settings.sources.score_order) : settings.sources.score_order, {
+    : await selectCreditScore(opts.keenPaused ? settings.sources.score_order.filter((id) => id !== "keen") : activeScoreOrder(settings.sources.score_order), {
     keen: async () => {
       const r = await providers.keenScore(app, statement ? [statement] : app.financial_statements);
       if ("error" in r) return { error: r.reason ? `${r.error}:${r.reason}` : r.error };

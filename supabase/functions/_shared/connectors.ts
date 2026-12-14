@@ -64,8 +64,8 @@ export const CONNECTORS: Connector[] = [
 
   { key: "third_party_scores", category: "scores", name: "D&B, Creditsafe, Coface, Allianz Trade, Experian, other ratings", feeds: "Default: the provider's report attached on the application, with the score or rating it gives",
     settings: [], kind: "manual", code: "_shared/onboarding/score_providers.ts (fetch hook for an API connection)" },
-  { key: "keen", category: "scores", name: "Keen", feeds: "Score (0–100) from a company's financial statements. Paused until fully developed (KEEN_IN_ONBOARDING)",
-    settings: ["KEEN_API_KEY", "KEEN_API_URL"], kind: "planned", code: "_shared/onboarding/score_providers.ts" },
+  { key: "keen", category: "scores", name: "Keen", feeds: "Score (0–100) from a company's financial statements: US-listed companies from their 10-K, private companies from the statements entered on the application; active customers re-scored when new accounts arrive",
+    settings: ["KEEN_API_KEY", "KEEN_API_URL"], kind: "key", optional: true, code: "_shared/onboarding/score_providers.ts" },
 
   { key: "sec_edgar_financials", category: "financials", name: "SEC EDGAR (US-listed)", feeds: "Latest 10-K figures for the limit caps", settings: [], kind: "built_in" },
   { key: "fmp_financials", category: "financials", name: "Financial Modeling Prep", feeds: "Financials of listed companies outside the US", settings: ["FMP_API_KEY"], kind: "key", optional: true },
