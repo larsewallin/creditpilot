@@ -85,10 +85,11 @@ export const PROVIDER = Object.fromEntries(SCORE_PROVIDERS.map((p) => [p.id, p])
 
 /** What Settings and the form show: id, name and scale. */
 /**
- * Keen is paused in onboarding until it is fully developed: it is left out
- * of every score order and of the providers Settings offers. Its code stays; set true to bring it back.
+ * Keen in onboarding and in the monthly re-score. Paused 2026-11-18 while it was developed;
+ * back on 2026-12-14 (founder: the API is available). Set false to leave it out of every score
+ * order and of the providers Settings offers again.
  */
-export const KEEN_IN_ONBOARDING = false;
+export const KEEN_IN_ONBOARDING = true;
 /** A score order with the paused sources left out. */
 export const activeScoreOrder = (order: string[]) => order.filter((id) => KEEN_IN_ONBOARDING || id !== "keen");
 

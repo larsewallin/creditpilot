@@ -61,8 +61,8 @@ export const ONBOARDING_DEFAULTS: OnboardingSettings = {
     due_soon_months: 2,
   },
   sources: {
-    // The first source with a score counts; order in Settings › Credit score source. Keen is
-    // paused in onboarding (KEEN_IN_ONBOARDING in score_providers.ts) and skipped while it is.
+    // The first source with a score counts; order in Settings › Credit score source. Keen can be
+    // switched off with KEEN_IN_ONBOARDING (score_providers.ts).
     score_order: ["keen", "dnb", "creditsafe", "coface", "allianz_trade", "experian", "other", "bureau_report"],
   },
 };
